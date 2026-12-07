@@ -1,0 +1,40 @@
+<div class="team-page">
+  <header class="team-heading">
+    <div><p class="eyebrow">ACCESS CONTROL</p><h1>Team &amp; Roles</h1><p>Assign each account the access it needs in the shared company workspace.</p></div>
+  </header>
+
+  @if (message) { <div class="team-message" role="status">{{ message }}</div> }
+
+  <section class="team-card">
+    <h2>Add or assign a team member</h2>
+    <p>Create the account first in Firebase Authentication, then enter its UID below.</p>
+    <form (ngSubmit)="saveMember()">
+      <label>Firebase Auth UID<input name="uid" [(ngModel)]="uid" required autocomplete="off"></label>
+      <label>Email<input name="email" type="email" [(ngModel)]="email" required></label>
+      <label>Name<input name="displayName" [(ngModel)]="displayName"></label>
+      <label>Role<select name="role" [(ngModel)]="role"><option value="staff">Staff</option><option value="admin">Admin</option><option value="superAdmin">Super Admin</option></select></label>
+      <button type="submit" [disabled]="busy">{{ busy ? 'Saving…' : 'Save role' }}</button>
+    </form>
+  </section>
+
+  <section class="team-card">
+    <h2>Workspace members</h2>
+    <div class="member-table-wrap">
+      <table>
+        <thead><tr><th>Name</th><th>Email</th><th>UID</th><th>Role</th><th>Access</th><th>Action</th></tr></thead>
+        <tbody>
+          @for (member of members; track member.uid) {
+            <tr>
+              <td>{{ member.displayName || '—' }}</td><td>{{ member.email || '—' }}</td><td class="uid-cell">{{ member.uid }}</td>
+              <td><select [ngModel]="member.role" [ngModelOptions]="{standalone: true}" [disabled]="member.uid === access.member()?.uid" (ngModelChange)="changeRole(member, $event)"><option value="staff">Staff</option><option value="admin">Admin</option><option value="superAdmin">Super Admin</option></select></td>
+              <td>{{ member.active ? 'Active' : 'Inactive' }}</td>
+              <td><button class="deactivate" type="button" [disabled]="!member.active || member.uid === access.member()?.uid" (click)="deactivate(member)">Deactivate</button></td>
+            </tr>
+          } @empty {
+            <tr><td colspan="6" class="empty-row">No workspace members found.</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>

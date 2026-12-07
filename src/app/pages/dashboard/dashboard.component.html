@@ -1,0 +1,94 @@
+<div class="dashboard-page">
+  <header class="dashboard-header">
+    <div class="dashboard-title-area">
+      <h1>Inventory Dashboard</h1>
+      <p>Overview of your stock and inventory activities</p>
+    </div>
+    <label class="date-picker" aria-label="Dashboard date">
+      <span aria-hidden="true"><span class="ui-icon material-symbols-rounded" aria-hidden="true">inventory_2</span></span>
+      <input type="date" [(ngModel)]="selectedDate" (ngModelChange)="refreshDashboard()">
+    </label>
+  </header>
+
+  <section class="dashboard-stats" aria-label="Inventory totals">
+    <article class="stat-card board-card"><span class="stat-icon" aria-hidden="true"><span class="ui-icon material-symbols-rounded" aria-hidden="true">layers</span></span><div><span>Board Sheets</span><strong>{{ totalBoards | number }}</strong><small>Sheets in stock</small></div></article>
+    <article class="stat-card edge-card"><span class="stat-icon" aria-hidden="true"><span class="ui-icon material-symbols-rounded edge-band-symbol" aria-hidden="true">measuring_tape</span></span><div><span>Edge Band Rolls</span><strong>{{ totalEdgeBand | number:'1.0-2' }}</strong><small>Metres in stock</small></div></article>
+    <article class="stat-card low-card"><span class="stat-icon" aria-hidden="true"><span class="ui-icon material-symbols-rounded" aria-hidden="true">warning</span></span><div><span>Low Stock Items</span><strong>{{ lowStockCount }}</strong><small>Needs attention</small></div></article>
+    <article class="stat-card out-card"><span class="stat-icon" aria-hidden="true"><span class="ui-icon material-symbols-rounded" aria-hidden="true">inventory_2</span></span><div><span>Out of Stock</span><strong>{{ outOfStockCount }}</strong><small>Items</small></div></article>
+  </section>
+
+  <section class="dashboard-alerts" *ngIf="stockAlerts.length" aria-label="Inventory alerts">
+    <strong>Inventory alerts</strong>
+    <a *ngFor="let alert of stockAlerts" [routerLink]="alert.route" [class.alert-low]="alert.tone === 'low'" [class.alert-out]="alert.tone === 'out'">
+      <i aria-hidden="true"></i>{{ alert.count }} {{ alert.label }} item{{ alert.count === 1 ? '' : 's' }} <span aria-hidden="true">â†’</span>
+    </a>
+  </section>
+
+  <section class="dashboard-content-grid">
+    <article class="panel trend-panel">
+      <header class="panel-heading">
+        <h2><span class="heading-mark trend-mark" aria-hidden="true"><span class="ui-icon material-symbols-rounded" aria-hidden="true">bar_chart</span></span>Stock Overview</h2>
+        <div class="range-switch" aria-label="Chart time range">
+          <button *ngFor="let range of ranges" type="button" [class.active]="selectedRange === range.days" (click)="setRange(range.days)">{{ range.label }}</button>
+        </div>
+      </header>
+      <div class="chart-area">
+        <div class="chart-y-labels" aria-hidden="true"><span *ngFor="let value of chartYAxisLabels">{{ value | number }}</span></div>
+        <div class="chart-plot">
+          <div class="grid-lines" aria-hidden="true"><i *ngFor="let value of chartYAxisLabels"></i></div>
+          <svg *ngIf="hasStockData" viewBox="0 0 600 220" preserveAspectRatio="none" role="img" aria-label="Board and edge band stock quantities over time">
+            <polygon class="area-edge" [attr.points]="chartAreaPoints('edge')"></polygon>
+            <polygon class="area-board" [attr.points]="chartAreaPoints('board')"></polygon>
+            <path class="line-edge" [attr.d]="chartLinePath('edge')"></path>
+            <path class="line-board" [attr.d]="chartLinePath('board')"></path>
+            <circle *ngFor="let point of chartDots('edge')" class="dot-edge" [attr.cx]="point.x" [attr.cy]="point.y" r="4"></circle>
+            <circle *ngFor="let point of chartDots('board')" class="dot-board" [attr.cx]="point.x" [attr.cy]="point.y" r="4"></circle>
+          </svg>
+          <div class="chart-x-labels"><span *ngFor="let label of chartLabels">{{ label }}</span></div>
+          <div class="no-chart-data" *ngIf="!hasStockData">No stock recorded yet</div>
+        </div>
+        <div class="chart-legend"><span><i class="legend-dot legend-dot-board" aria-hidden="true"></i>Board Stock</span><span><i class="legend-dot legend-dot-edge" aria-hidden="true"></i>Edge Band</span></div>
+      </div>
+    </article>
+
+    <article class="panel quick-actions-panel">
+      <header class="panel-heading"><h2><span class="heading-mark quick-mark" aria-hidden="true">ϟ</span>Quick Actions</h2></header>
+      <div class="quick-actions-grid">
+        <a class="quick-action quick-blue" routerLink="/board-inventory"><span aria-hidden="true"><span class="ui-icon material-symbols-rounded" aria-hidden="true">layers</span></span><strong>Add Board Stock</strong></a>
+        <a class="quick-action quick-green" routerLink="/edge-band-inventory"><span aria-hidden="true"><span class="ui-icon material-symbols-rounded edge-band-symbol" aria-hidden="true">measuring_tape</span></span><strong>Add Edge Band Stock</strong></a>
+        <a class="quick-action quick-purple" routerLink="/reports"><span aria-hidden="true"><span class="ui-icon material-symbols-rounded" aria-hidden="true">bar_chart</span></span><strong>View Reports</strong></a>
+        <a class="quick-action quick-orange" routerLink="/new-project"><span aria-hidden="true"><span class="ui-icon material-symbols-rounded" aria-hidden="true">grid_view</span></span><strong>New Cutting Project</strong></a>
+      </div>
+    </article>
+  </section>
+
+  <section class="lower-grid">
+    <article class="panel movements-panel">
+      <header class="panel-heading"><h2><span class="heading-mark stock-mark" aria-hidden="true"><span class="ui-icon material-symbols-rounded" aria-hidden="true">inventory_2</span></span>Recent Stock Movements</h2><a class="view-all" routerLink="/stock-history">View All <span aria-hidden="true">→</span></a></header>
+      <div class="movement-table-wrap" *ngIf="recentTransactions.length; else emptyMovements">
+        <table class="movement-table">
+          <thead><tr><th>Date</th><th>Item</th><th>Type</th><th>Quantity</th><th>Action</th><th>Remarks</th></tr></thead>
+          <tbody><tr *ngFor="let transaction of recentTransactions">
+            <td>{{ transaction.date | appDate:true }}</td>
+            <td>{{ transaction.material }}</td>
+            <td><span class="type-pill" [class.edge-type]="transaction.unit !== 'boards'">{{ transaction.unit === 'boards' ? 'Board' : 'Edge Band' }}</span></td>
+            <td [class.quantity-out]="transaction.quantity < 0">{{ transaction.quantity > 0 ? '+' : '' }}{{ transaction.quantity | number:'1.0-2' }} {{ transaction.unit === 'boards' ? 'sheets' : 'm' }}</td>
+            <td><span class="action-pill" [class.action-in]="transaction.quantity >= 0" [class.action-out]="transaction.quantity < 0">{{ getAction(transaction) }}</span></td>
+            <td>{{ transaction.notes || transaction.reference }}</td>
+          </tr></tbody>
+        </table>
+      </div>
+      <ng-template #emptyMovements><div class="empty-state">Inventory activity will appear here after stock is added or used.</div></ng-template>
+    </article>
+
+    <aside class="panel stock-health-panel">
+      <h2><span class="health-check" aria-hidden="true"><span class="ui-icon material-symbols-rounded" aria-hidden="true">check_circle</span></span>Stock Status</h2>
+      <p>{{ totalTrackedItems ? 'All systems are running well!' : 'No inventory added yet.' }}</p>
+      <div class="health-bar"><span [style.width.%]="inStockPercent"></span></div>
+      <div class="health-row"><i class="health-dot in-dot"></i><span>In Stock</span><strong>{{ totalTrackedItems ? inStockPercent + '%' : '—' }}</strong></div>
+      <div class="health-row"><i class="health-dot low-dot"></i><span>Low Stock</span><strong>{{ totalTrackedItems ? lowStockPercent + '%' : '—' }}</strong></div>
+      <div class="health-row"><i class="health-dot out-dot"></i><span>Out of Stock</span><strong>{{ totalTrackedItems ? outOfStockPercent + '%' : '—' }}</strong></div>
+      <em>Keep your stock in check!</em>
+    </aside>
+  </section>
+</div>

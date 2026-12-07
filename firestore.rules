@@ -1,0 +1,174 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function memberPath(companyId, memberId) {
+      return /databases/$(database)/documents/companies/$(companyId)/members/$(memberId);
+    }
+
+    function isMember(companyId) {
+      return signedIn()
+        && exists(memberPath(companyId, request.auth.uid))
+        && get(memberPath(companyId, request.auth.uid)).data.active == true;
+    }
+
+    function hasRole(companyId, role) {
+      return isMember(companyId)
+        && get(memberPath(companyId, request.auth.uid)).data.role == role;
+    }
+
+    function canManageWorkspace(companyId) {
+      return hasRole(companyId, 'admin') || hasRole(companyId, 'superAdmin');
+    }
+
+    function saleMatchesStock(companyId, stockCollection, stockId) {
+      let stockPath = /databases/$(database)/documents/companies/$(companyId)/$(stockCollection)/$(stockId);
+      return exists(stockPath)
+        && existsAfter(stockPath)
+        && getAfter(stockPath).data.lastSaleTransactionId == request.resource.data.saleId
+        && (
+          (stockCollection == 'boards'
+            && request.resource.data.unit == 'boards'
+            && get(stockPath).data.quantity is number
+            && getAfter(stockPath).data.quantity is number
+            && getAfter(stockPath).data.quantity == get(stockPath).data.quantity + request.resource.data.quantity)
+          ||
+          (stockCollection == 'edgeBands'
+            && request.resource.data.unit == 'm'
+            && get(stockPath).data.length is number
+            && getAfter(stockPath).data.length is number
+            && getAfter(stockPath).data.length == get(stockPath).data.length + request.resource.data.quantity)
+        );
+    }
+
+    function isValidSaleTransaction(companyId, transactionId) {
+      return request.resource.data.keys().hasOnly([
+          'id', 'date', 'reference', 'material', 'transactionType', 'quantity',
+          'unit', 'notes', 'customerName', 'saleAmount', 'saleSource',
+          'saleId', 'stockCollection', 'stockId'
+        ])
+        && request.resource.data.transactionType == 'sale'
+        && request.resource.data.quantity is number
+        && request.resource.data.quantity < 0
+        && request.resource.data.unit in ['boards', 'm']
+        && request.resource.data.saleAmount is number
+        && request.resource.data.saleAmount >= 0
+        && request.resource.data.saleSource in ['direct', 'project']
+        && (request.resource.data.saleSource == 'project' || request.resource.data.saleAmount > 0)
+        && request.resource.data.customerName is string
+        && request.resource.data.saleId == transactionId
+        && request.resource.data.stockId is string
+        && request.resource.data.stockCollection in ['boards', 'edgeBands']
+        && saleMatchesStock(companyId, request.resource.data.stockCollection, request.resource.data.stockId);
+    }
+
+    function staffSaleMatchesStockUpdate(companyId, stockCollection, stockId) {
+      let saleId = request.resource.data.lastSaleTransactionId;
+      let salePath = /databases/$(database)/documents/companies/$(companyId)/transactions/$(saleId);
+      return saleId is string
+        && !exists(salePath)
+        && existsAfter(salePath)
+        && getAfter(salePath).data.transactionType == 'sale'
+        && getAfter(salePath).data.saleId == saleId
+        && getAfter(salePath).data.stockCollection == stockCollection
+        && getAfter(salePath).data.stockId == stockId
+        && getAfter(salePath).data.quantity is number
+        && (
+          (stockCollection == 'boards'
+            && getAfter(salePath).data.unit == 'boards'
+            && getAfter(salePath).data.quantity == request.resource.data.quantity - resource.data.quantity)
+          ||
+          (stockCollection == 'edgeBands'
+            && getAfter(salePath).data.unit == 'm'
+            && getAfter(salePath).data.quantity == request.resource.data.length - resource.data.length)
+        );
+    }
+
+    function isValidCompletedProjectMarker() {
+      return request.resource.data.keys().hasOnly(['projectReference', 'completedAt'])
+        && request.resource.data.projectReference is string
+        && request.resource.data.projectReference.size() > 0
+        && request.resource.data.completedAt is string;
+    }
+
+    function isValidMemberRecord() {
+      return request.resource.data.keys().hasOnly(['email', 'displayName', 'role', 'active', 'updatedAt'])
+        && request.resource.data.email is string
+        && request.resource.data.displayName is string
+        && request.resource.data.role in ['staff', 'admin', 'superAdmin']
+        && request.resource.data.active is bool;
+    }
+
+    match /users/{userId}/{document=**} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+
+    match /companies/{companyId} {
+      allow read: if isMember(companyId);
+      allow create, update, delete: if hasRole(companyId, 'superAdmin');
+
+      match /members/{memberId} {
+        allow get: if (signedIn() && request.auth.uid == memberId) || hasRole(companyId, 'superAdmin');
+        allow list: if hasRole(companyId, 'superAdmin');
+        allow create: if hasRole(companyId, 'superAdmin') && isValidMemberRecord();
+        allow update: if hasRole(companyId, 'superAdmin')
+          && memberId != request.auth.uid
+          && isValidMemberRecord();
+        allow delete: if false;
+      }
+
+      match /projects/{projectId} {
+        allow read: if isMember(companyId);
+        allow create, update: if isMember(companyId);
+        allow delete: if canManageWorkspace(companyId);
+      }
+
+      match /{stockCollection}/{stockId} {
+        allow read: if isMember(companyId)
+          && stockCollection in ['boards', 'edgeBands', 'transactions', 'completedProjects'];
+        allow create: if (canManageWorkspace(companyId)
+          && stockCollection in ['boards', 'edgeBands', 'transactions', 'completedProjects'])
+          || (isMember(companyId) && stockCollection == 'transactions'
+            && isValidSaleTransaction(companyId, stockId))
+          || (isMember(companyId) && stockCollection == 'completedProjects'
+            && isValidCompletedProjectMarker());
+        allow update: if (canManageWorkspace(companyId)
+          && stockCollection in ['boards', 'edgeBands', 'transactions', 'completedProjects'])
+          || (isMember(companyId) && stockCollection == 'boards'
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['quantity', 'lastSaleTransactionId'])
+            && request.resource.data.diff(resource.data).affectedKeys().hasAll(['quantity', 'lastSaleTransactionId'])
+            && request.resource.data.quantity is number
+            && request.resource.data.quantity >= 0
+            && request.resource.data.quantity < resource.data.quantity
+            && staffSaleMatchesStockUpdate(companyId, stockCollection, stockId))
+          || (isMember(companyId) && stockCollection == 'edgeBands'
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['length', 'lastSaleTransactionId'])
+            && request.resource.data.diff(resource.data).affectedKeys().hasAll(['length', 'lastSaleTransactionId'])
+            && request.resource.data.length is number
+            && request.resource.data.length >= 0
+            && request.resource.data.length < resource.data.length
+            && staffSaleMatchesStockUpdate(companyId, stockCollection, stockId));
+        allow delete: if canManageWorkspace(companyId)
+          && stockCollection in ['boards', 'edgeBands', 'transactions', 'completedProjects'];
+      }
+
+      match /settings/{settingId} {
+        allow read: if isMember(companyId);
+        allow create, update, delete: if canManageWorkspace(companyId);
+      }
+
+      match /userWorkspace/{userId} {
+        allow read, write: if isMember(companyId) && request.auth.uid == userId;
+      }
+
+      match /metadata/{metadataId} {
+        allow read: if isMember(companyId);
+        allow create, update, delete: if hasRole(companyId, 'superAdmin');
+      }
+    }
+  }
+}

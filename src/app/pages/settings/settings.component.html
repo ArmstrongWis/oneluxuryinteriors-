@@ -1,0 +1,90 @@
+<div class="settings-page" [class.dark-theme]="theme === 'dark'" [style.--accent-color]="primaryColour">
+  <header class="settings-header">
+    <div class="settings-title-icon" aria-hidden="true"><span class="ui-icon material-symbols-rounded" aria-hidden="true">settings</span></div>
+    <div><h1>Settings</h1><p>Configure your ONE LUXURY INTERIOR preferences and default settings</p></div>
+    <button type="button" class="reset-button" (click)="resetDefaults()"><span class="ui-icon material-symbols-rounded" aria-hidden="true">refresh</span> Reset to Defaults</button>
+  </header>
+
+  <div class="settings-workspace">
+    <nav class="settings-nav" aria-label="Settings sections">
+      <button type="button" [class.active]="activeSection === 'general-settings'" (click)="selectSection('general-settings')"><span><span class="ui-icon material-symbols-rounded" aria-hidden="true">settings</span></span>General Settings</button>
+      <button type="button" [class.active]="activeSection === 'measurement-units'" (click)="selectSection('measurement-units')"><span><span class="ui-icon material-symbols-rounded" aria-hidden="true">straighten</span></span>Measurement Units</button>
+      <button type="button" [class.active]="activeSection === 'board-defaults'" (click)="selectSection('board-defaults')"><span><span class="ui-icon material-symbols-rounded" aria-hidden="true">layers</span></span>Board Defaults</button>
+      <button type="button" [class.active]="activeSection === 'cutting-settings'" (click)="selectSection('cutting-settings')"><span><span class="ui-icon material-symbols-rounded" aria-hidden="true">settings</span></span>Cutting Settings</button>
+      <button type="button" [class.active]="activeSection === 'edge-allowance'" (click)="selectSection('edge-allowance')"><span><span class="ui-icon material-symbols-rounded" aria-hidden="true">open_with</span></span>Edge Allowance</button>
+      <button type="button" [class.active]="activeSection === 'appearance'" (click)="selectSection('appearance')"><span><span class="ui-icon material-symbols-rounded" aria-hidden="true">palette</span></span>Appearance</button>
+      <button type="button" [class.active]="activeSection === 'notifications'" (click)="selectSection('notifications')"><span><span class="ui-icon material-symbols-rounded" aria-hidden="true">notifications</span></span>Notifications</button>
+      <button type="button" [class.active]="activeSection === 'backup-restore'" (click)="selectSection('backup-restore')"><span><span class="ui-icon material-symbols-rounded" aria-hidden="true">description</span></span>Backup &amp; Restore</button>
+      <button type="button" [class.active]="activeSection === 'about'" (click)="selectSection('about')"><span><span class="ui-icon material-symbols-rounded" aria-hidden="true">info</span></span>About ONE LUXURY INTERIOR</button>
+    </nav>
+
+    <main class="settings-content">
+      <button *ngIf="showingSelectedSection" type="button" class="overview-button" (click)="returnToSettingsOverview()"><span class="ui-icon material-symbols-rounded" aria-hidden="true">visibility</span></button>
+      <div class="settings-card-grid" [class.single-setting]="showingSelectedSection">
+        <section class="settings-card" id="general-settings" *ngIf="!showingSelectedSection || activeSection === 'general-settings'">
+          <h2><span class="card-icon blue-icon"><span class="ui-icon material-symbols-rounded" aria-hidden="true">settings</span></span>General Settings</h2>
+          <div class="setting-row"><label for="projectPrefix">Project Name Prefix</label><input id="projectPrefix" type="text" [(ngModel)]="projectNamePrefix" maxlength="12"></div>
+          <div class="setting-row"><span>Auto Save Projects</span><label class="switch-row"><input type="checkbox" [(ngModel)]="autoSaveProjects"><span class="toggle"></span><b>{{ autoSaveProjects ? 'Enabled' : 'Disabled' }}</b></label></div>
+          <div class="setting-row"><label for="language">Default Language</label><select id="language" [(ngModel)]="language"><option value="en">🇬🇧 English</option></select></div>
+          <div class="setting-row"><label for="timeZone">Time Zone</label><select id="timeZone" [(ngModel)]="timeZone"><option value="Africa/Accra">(GMT) Accra</option><option value="UTC">(UTC) Coordinated Universal Time</option><option value="Europe/London">(GMT) London</option></select></div>
+        </section>
+
+        <section class="settings-card" id="measurement-units" *ngIf="!showingSelectedSection || activeSection === 'measurement-units'">
+          <h2><span class="card-icon blue-icon"><span class="ui-icon material-symbols-rounded" aria-hidden="true">straighten</span></span>Measurement Units</h2>
+          <div class="setting-row"><label for="measurementUnit">Unit System</label><select id="measurementUnit" [ngModel]="measurementUnit" (ngModelChange)="setMeasurementUnit($event)"><option value="mm">Millimetres (mm)</option><option value="in">Inches (in)</option><option value="cm">Centimetres (cm)</option><option value="ft">Feet (ft)</option><option value="m">Metres (m)</option></select></div>
+        </section>
+
+        <section class="settings-card" id="board-defaults" *ngIf="!showingSelectedSection || activeSection === 'board-defaults'">
+          <h2><span class="card-icon green-icon"><span class="ui-icon material-symbols-rounded" aria-hidden="true">layers</span></span>Board Defaults</h2>
+          <div class="setting-row"><label for="material">Material</label><select id="material" [(ngModel)]="boardMaterial"><option value="MDF">MDF</option><option value="Plywood">Plywood</option><option value="Particleboard">Particleboard</option><option value="Laminated Board">Laminated Board</option><option value="Solid Wood">Solid Wood</option><option value="Other">Other</option></select></div>
+          <div class="setting-row"><label for="thickness">Thickness ({{ measurementUnit }})</label><input id="thickness" type="number" min="0.1" step="0.1" [(ngModel)]="boardThickness"></div>
+          <div class="setting-row"><label for="boardLength">Sheet Length ({{ measurementUnit }})</label><input id="boardLength" type="number" min="1" [(ngModel)]="boardLength"></div>
+          <div class="setting-row"><label for="boardWidth">Sheet Width ({{ measurementUnit }})</label><input id="boardWidth" type="number" min="1" [(ngModel)]="boardWidth"></div>
+        </section>
+
+        <section class="settings-card" id="cutting-settings" *ngIf="!showingSelectedSection || activeSection === 'cutting-settings'">
+          <h2><span class="card-icon orange-icon"><span class="ui-icon material-symbols-rounded" aria-hidden="true">settings</span></span>Cutting Settings</h2>
+          <div class="setting-row"><label for="kerf">Kerf (Blade Width)</label><div class="unit-input"><input id="kerf" type="number" min="0" step="0.1" [(ngModel)]="kerf"><span>{{ measurementUnit }}</span></div></div>
+          <div class="setting-row"><span>Allow Rotation</span><label class="switch-row"><input type="checkbox" [(ngModel)]="allowRotation"><span class="toggle"></span><b>{{ allowRotation ? 'Yes' : 'No' }}</b></label></div>
+          <div class="setting-row"><label for="cuttingMethod">Cutting Method</label><select id="cuttingMethod" [(ngModel)]="cuttingMethod"><option value="guillotine">Guillotine</option><option value="nesting">Nesting</option></select></div>
+        </section>
+
+        <section class="settings-card" id="edge-allowance" *ngIf="!showingSelectedSection || activeSection === 'edge-allowance'">
+          <h2><span class="card-icon blue-icon"><span class="ui-icon material-symbols-rounded" aria-hidden="true">open_with</span></span>Edge Allowance</h2>
+          <p class="card-description">Default trim allowance applied to all four board edges.</p>
+          <div class="setting-row"><label for="edgeAllowance">Edge Allowance (All Sides)</label><div class="unit-input"><input id="edgeAllowance" type="number" min="0" step="0.1" [ngModel]="edgeTop" (ngModelChange)="setAllEdgeAllowance($event)"><span>{{ measurementUnit }}</span></div></div>
+          <div class="edge-summary"><span>Top {{ edgeTop }}</span><span>Right {{ edgeRight }}</span><span>Bottom {{ edgeBottom }}</span><span>Left {{ edgeLeft }}</span></div>
+        </section>
+
+        <section class="settings-card appearance-card" id="appearance" *ngIf="!showingSelectedSection || activeSection === 'appearance'">
+          <h2><span class="card-icon purple-icon"><span class="ui-icon material-symbols-rounded" aria-hidden="true">palette</span></span>Appearance</h2>
+          <div class="setting-row"><span>Theme</span><div class="segmented-control theme-control"><button type="button" [class.selected]="theme === 'light'" (click)="theme = 'light'">☼ Light</button><button type="button" [class.selected]="theme === 'dark'" (click)="theme = 'dark'">☾ Dark</button></div></div>
+          <div class="setting-row"><span>Primary Colour</span><div class="colour-options"><button *ngFor="let colour of colours" type="button" [style.backgroundColor]="colour" [class.selected]="primaryColour === colour" [attr.aria-label]="'Select colour ' + colour" (click)="primaryColour = colour"></button></div></div>
+          <div class="setting-row"><label for="appTextSize">Text Size</label><select id="appTextSize" [(ngModel)]="textSize"><option value="small">Small</option><option value="medium">Standard</option><option value="large">Large</option></select></div>
+          <p class="card-description">Choose a text size for the app. Save Settings to apply it across pages.</p>
+        </section>
+
+        <section class="settings-card notifications-card" id="notifications" *ngIf="!showingSelectedSection || activeSection === 'notifications'">
+          <h2><span class="card-icon green-icon"><span class="ui-icon material-symbols-rounded" aria-hidden="true">notifications</span></span>Notifications</h2>
+          <div class="setting-row"><span>Low Stock Alert</span><label class="switch-row"><input type="checkbox" [(ngModel)]="lowStockAlert"><span class="toggle"></span><b>{{ lowStockAlert ? 'Enabled' : 'Disabled' }}</b></label></div>
+          <div class="setting-row"><span>Out of Stock Alert</span><label class="switch-row"><input type="checkbox" [(ngModel)]="outOfStockAlert"><span class="toggle"></span><b>{{ outOfStockAlert ? 'Enabled' : 'Disabled' }}</b></label></div>
+          <div class="setting-row"><span>Email Notifications</span><label class="switch-row"><input type="checkbox" [(ngModel)]="emailNotifications"><span class="toggle"></span><b>{{ emailNotifications ? 'Enabled' : 'Disabled' }}</b></label></div>
+          <p class="card-description">Email delivery needs a configured server service and will be connected during the backend stage. This saves your preference only.</p>
+        </section>
+
+        <section class="settings-card" id="backup-restore" *ngIf="!showingSelectedSection || activeSection === 'backup-restore'">
+          <h2><span class="card-icon blue-icon"><span class="ui-icon material-symbols-rounded" aria-hidden="true">description</span></span>Backup &amp; Restore</h2>
+          <p class="card-description">Download or restore your settings, projects, inventory and stock history for this browser.</p>
+          <div class="backup-actions"><button type="button" (click)="downloadBackup()"><span class="ui-icon material-symbols-rounded" aria-hidden="true">south</span> Download Full Backup</button><label class="restore-button">⇧ Restore Full Backup<input type="file" accept="application/json,.json" (change)="restoreBackup($event)"></label></div>
+        </section>
+
+        <section class="settings-card about-card" id="about" *ngIf="!showingSelectedSection || activeSection === 'about'">
+          <h2><span class="card-icon blue-icon"><span class="ui-icon material-symbols-rounded" aria-hidden="true">info</span></span>About ONE LUXURY INTERIOR</h2>
+          <p><strong>ONE LUXURY INTERIOR</strong></p><p class="card-description">Interior project planning, board cutting optimization, and inventory management.</p>
+        </section>
+      </div>
+
+      <footer class="settings-savebar"><div class="settings-message" [class.error-message]="message.includes('valid') || message.includes('could not')"><span aria-hidden="true"><span class="ui-icon material-symbols-rounded" aria-hidden="true">info</span></span>{{ message || 'Your settings are stored in this browser.' }}</div><button type="button" class="save-settings-button" (click)="saveSettings()"><span class="ui-icon material-symbols-rounded" aria-hidden="true">database</span> Save Settings</button></footer>
+    </main>
+  </div>
+</div>

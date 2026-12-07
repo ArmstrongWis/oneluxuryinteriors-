@@ -1,0 +1,74 @@
+<div class="reports-page">
+  <header class="reports-titlebar">
+    <div class="title-icon" aria-hidden="true"><span class="ui-icon material-symbols-rounded" aria-hidden="true">bar_chart</span></div>
+    <div class="title-copy"><h1>Reports</h1><p>View insights and generate reports</p></div>
+    <label class="date-range"><span aria-hidden="true"><span class="ui-icon material-symbols-rounded" aria-hidden="true">grid_view</span></span><select [(ngModel)]="selectedDateRange" (ngModelChange)="refreshReports()" aria-label="Choose report date range"><option value="7">Last 7 Days</option><option value="30">Last 30 Days</option><option value="90">Last 90 Days</option><option value="all">All Time</option></select><span class="date-chevron" aria-hidden="true">⌄</span></label>
+  </header>
+
+  <section class="reports-summary" aria-label="Report summary">
+    <article class="summary-card projects-card"><span class="summary-icon" aria-hidden="true"><span class="ui-icon material-symbols-rounded" aria-hidden="true">layers</span></span><div><span>Total Projects</span><strong>{{ totalProjects | number }}</strong><small>Saved in selected period</small></div></article>
+    <article class="summary-card value-card"><span class="summary-icon" aria-hidden="true"><span class="ui-icon material-symbols-rounded" aria-hidden="true">inventory_2</span></span><div><span>Total Stock Value</span><strong>GHS {{ totalStockValue | number:'1.2-2' }}</strong><small>From saved stock costs</small></div></article>
+    <article class="summary-card activity-card"><span class="summary-icon" aria-hidden="true"><span class="ui-icon material-symbols-rounded" aria-hidden="true">bar_chart</span></span><div><span>Stock Out Events</span><strong>{{ totalStockOutEvents | number }}</strong><small>Usage and sales movements</small></div></article>
+    <article class="summary-card utilization-card"><span class="summary-icon" aria-hidden="true"><span class="ui-icon material-symbols-rounded" aria-hidden="true">tape</span></span><div><span>Average Utilization</span><strong>{{ averageUtilization | number:'1.0-0' }}%</strong><small>{{ totalParts | number }} parts · {{ totalSheets | number }} sheets</small></div></article>
+  </section>
+
+  <section class="analytics-grid">
+    <article class="report-panel trend-panel" id="stock-movement-trend">
+      <div class="panel-heading"><h2><span class="heading-icon blue-icon" aria-hidden="true"><span class="ui-icon material-symbols-rounded" aria-hidden="true">bar_chart</span></span> Stock Movement Trend</h2><div class="chart-legend"><span><i class="legend-in"></i> Stock In</span><span><i class="legend-out"></i> Stock Out</span></div></div>
+      <div class="chart-scroll">
+        <svg class="trend-chart" viewBox="0 0 680 205" role="img" aria-label="Stock in and stock out events by date">
+          <g class="chart-grid"><line x1="48" y1="35" x2="620" y2="35"/><line x1="48" y1="73" x2="620" y2="73"/><line x1="48" y1="112" x2="620" y2="112"/><line x1="48" y1="151" x2="620" y2="151"/></g>
+          <g class="chart-axis-labels"><text x="39" y="38">{{ trendScale }}</text><text x="39" y="76">{{ trendScale * 2 / 3 | number:'1.0-0' }}</text><text x="39" y="115">{{ trendScale / 3 | number:'1.0-0' }}</text><text x="39" y="154">0</text></g>
+          <polygon class="in-area" [attr.points]="stockInArea"/><polygon class="out-area" [attr.points]="stockOutArea"/>
+          <polyline class="in-line" [attr.points]="stockInPath"/><polyline class="out-line" [attr.points]="stockOutPath"/>
+          @for (point of trendPoints; track $index) {
+            <circle class="in-point" [attr.cx]="point.x" [attr.cy]="point.yIn" r="4"/><circle class="out-point" [attr.cx]="point.x" [attr.cy]="point.yOut" r="4"/>
+            <text class="date-label" [attr.x]="point.x" y="174" text-anchor="middle">{{ point.label }}</text>
+          }
+        </svg>
+      </div>
+      <div class="chart-footnote">Movement count by day · board sheets and edge band metres are counted as separate stock events</div>
+    </article>
+
+    <article class="report-panel material-panel">
+      <div class="panel-heading"><h2><span class="heading-icon blue-icon" aria-hidden="true"><span class="ui-icon material-symbols-rounded" aria-hidden="true">grid_view</span></span> Stock by Material</h2></div>
+      @if (stockByMaterial.length) {
+        <div class="material-chart-layout">
+          <div class="donut-chart" [style.background]="materialDonut"><div class="donut-center"><strong>{{ dominantMaterialPercent }}%</strong><small>{{ dominantMaterial }}</small></div></div>
+          <div class="material-legend">@for (material of stockByMaterial; track material.name) { <div><i [style.background]="material.color"></i><strong>{{ material.name }}</strong><b>{{ material.percent }}%</b></div> }</div>
+        </div>
+      } @else {
+        <div class="material-empty"><span><span class="ui-icon material-symbols-rounded" aria-hidden="true">layers</span></span><strong>No board stock to report</strong><small>Add board stock to see the material breakdown.</small></div>
+      }
+    </article>
+  </section>
+
+  <section class="lower-grid">
+    <article class="report-panel recent-reports-panel">
+      <div class="panel-heading recent-heading"><h2><span class="heading-icon blue-icon" aria-hidden="true"><span class="ui-icon material-symbols-rounded" aria-hidden="true">description</span></span> Recent Reports</h2><span class="range-caption">{{ selectedDateRange === 'all' ? 'All time' : 'Last ' + selectedDateRange + ' days' }}</span></div>
+      <div class="reports-table-wrap"><table class="recent-reports-table"><thead><tr><th>Date</th><th>Report Type</th><th>Summary</th><th>Action</th></tr></thead><tbody>
+        @for (report of recentReports; track report.id) {
+          <tr><td>{{ report.date | appDate:true }}</td><td><span class="report-type" [class.usage-report]="report.type === 'Usage Report'" [class.project-report]="report.type === 'Project Report'" [class.financial-report]="report.type === 'Financial Report'">{{ report.type }}</span></td><td class="report-summary-text">{{ report.summary }}</td><td><button class="view-report-button" type="button" (click)="openReport(report)"><span aria-hidden="true"><span class="ui-icon material-symbols-rounded" aria-hidden="true">tape</span></span> View</button></td></tr>
+        } @empty {
+          <tr><td colspan="4" class="no-reports">No activity in this date range. Save a project or record stock activity to generate reports.</td></tr>
+        }
+      </tbody></table></div>
+    </article>
+
+    <article class="report-panel quick-actions-panel">
+      <div class="panel-heading"><h2><span class="heading-icon green-icon" aria-hidden="true"><span class="ui-icon material-symbols-rounded" aria-hidden="true">star</span></span> Quick Actions</h2></div>
+      <div class="report-actions-grid">
+        <button class="report-action print-action" type="button" (click)="printReport()"><span class="action-icon" aria-hidden="true"><span class="ui-icon material-symbols-rounded" aria-hidden="true">print</span></span><span><strong>Print Report</strong><small>Print this report</small></span></button>
+        <button class="report-action pdf-action" type="button" (click)="printReport()"><span class="action-icon" aria-hidden="true"><span class="ui-icon material-symbols-rounded" aria-hidden="true">print</span></span><span><strong>Export to PDF</strong><small>Use print to save as PDF</small></span></button>
+        <button class="report-action excel-action" type="button" (click)="exportToExcel()"><span class="action-icon" aria-hidden="true"><span class="ui-icon material-symbols-rounded" aria-hidden="true">download</span></span><span><strong>Export for Excel</strong><small>Download a CSV spreadsheet</small></span></button>
+        <button class="report-action analytics-action" type="button" (click)="viewAnalytics()"><span class="action-icon" aria-hidden="true"><span class="ui-icon material-symbols-rounded" aria-hidden="true">bar_chart</span></span><span><strong>View Analytics</strong><small>Jump to stock trends</small></span></button>
+      </div>
+    </article>
+  </section>
+
+  @if (selectedReport; as report) {
+    <div class="modal-backdrop" (click)="closeReport()"><section class="report-dialog" role="dialog" aria-modal="true" aria-labelledby="report-dialog-title" (click)="$event.stopPropagation()">
+      <button class="dialog-close" type="button" aria-label="Close report" (click)="closeReport()"><span class="ui-icon material-symbols-rounded" aria-hidden="true">close</span></button><span class="dialog-eyebrow">REPORT SUMMARY</span><h2 id="report-dialog-title">{{ report.type }}</h2><dl><div><dt>Date</dt><dd>{{ report.date | appDate:true }}</dd></div><div><dt>Summary</dt><dd>{{ report.summary }}</dd></div></dl><button class="dialog-done" type="button" (click)="closeReport()">Close</button>
+    </section></div>
+  }
+</div>

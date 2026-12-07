@@ -1,0 +1,14 @@
+<main class="access-page">
+  <section class="access-card">
+    <img class="access-logo" src="/images/one-luxury-interiors-logo.jpeg" alt="One Luxury Interiors">
+    <h1>Team access needs setup</h1>
+    <p>Your account is signed in, but it has not been added to the {{ companyId }} workspace yet.</p>
+    <div class="uid-box">
+      <span>Your account ID</span>
+      <code>{{ auth.user()?.uid }}</code>
+      <button type="button" (click)="copyUid()">{{ copied() ? 'Copied' : 'Copy ID' }}</button>
+    </div>
+    <p class="setup-note">First publish the updated <code>firestore.rules</code> file. Ask the workspace Super Admin to add this account. To set up the first Super Admin, create a Firestore member record at <code>companies/{{ companyId }}/members/{{ auth.user()?.uid }}</code> with string fields <code>email</code> and <code>displayName</code>, string <code>role</code> set to <code>superAdmin</code>, and boolean <code>active</code> set to <code>true</code>.</p>
+    <button class="sign-out" type="button" (click)="signOut()">Sign out</button>
+  </section>
+</main>

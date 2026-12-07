@@ -1,0 +1,27 @@
+﻿<main class="login-page">
+  <section class="login-card" aria-labelledby="login-title">
+    <div class="login-brand">
+      <img class="login-logo" src="/images/one-luxury-interiors-logo.jpeg" alt="One Luxury Interiors">
+    </div>
+    <h1 id="login-title">{{ creatingAccount ? 'Create your account' : 'Welcome back' }}</h1>
+    <p class="login-intro">{{ creatingAccount ? 'Set up access to your projects and inventory.' : 'Sign in to manage your projects and inventory.' }}</p>
+
+    <form (ngSubmit)="submit()">
+      <label for="email">Email address</label>
+      <input id="email" name="email" type="email" [(ngModel)]="email" autocomplete="email" required>
+
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" [(ngModel)]="password" [attr.autocomplete]="creatingAccount ? 'new-password' : 'current-password'" minlength="6" required>
+
+      <p class="login-error" role="alert" *ngIf="errorMessage">{{ errorMessage }}</p>
+      <button class="submit-button" type="submit" [disabled]="submitting">
+        {{ submitting ? 'Please wait…' : creatingAccount ? 'Create Account' : 'Sign In' }}
+      </button>
+    </form>
+
+    <p class="switch-mode">
+      {{ creatingAccount ? 'Already have an account?' : 'New to ONE LUXURY INTERIOR?' }}
+      <button type="button" (click)="toggleMode()">{{ creatingAccount ? 'Sign in' : 'Create an account' }}</button>
+    </p>
+  </section>
+</main>

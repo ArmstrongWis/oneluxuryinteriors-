@@ -1,0 +1,64 @@
+<div class="history-page" [class.read-only]="!access.canManageInventory()">
+  <header class="history-titlebar">
+    <div class="title-icon" aria-hidden="true"><span class="ui-icon material-symbols-rounded" aria-hidden="true">history</span></div>
+    <div class="title-copy"><h1>Inventory History</h1><p>View all stock movements and transactions</p></div>
+    <label class="date-range"><span aria-hidden="true"><span class="ui-icon material-symbols-rounded" aria-hidden="true">grid_view</span></span><select [(ngModel)]="selectedDateRange" (ngModelChange)="applyFilters()" aria-label="Filter history by date"><option value="7">Last 7 Days</option><option value="30">Last 30 Days</option><option value="90">Last 90 Days</option><option value="all">All Time</option></select><span class="date-chevron" aria-hidden="true">⌄</span></label>
+  </header>
+
+  <section class="history-summary" aria-label="Inventory history summary">
+    <article class="summary-card transactions-card"><span class="summary-icon" aria-hidden="true"><span class="ui-icon material-symbols-rounded" aria-hidden="true">inventory_2</span></span><div><span>Total Transactions</span><strong>{{ totalTransactions | number }}</strong><small>All recorded stock activities</small></div></article>
+    <article class="summary-card stock-in-card"><span class="summary-icon" aria-hidden="true"><span class="ui-icon material-symbols-rounded" aria-hidden="true">south</span></span><div><span>Stock In Entries</span><strong>{{ stockInCount | number }}</strong><small>Additions to inventory</small></div></article>
+    <article class="summary-card stock-out-card"><span class="summary-icon" aria-hidden="true"><span class="ui-icon material-symbols-rounded" aria-hidden="true">north</span></span><div><span>Stock Out Entries</span><strong>{{ stockOutCount | number }}</strong><small>Usage and sales</small></div></article>
+    <article class="summary-card value-card"><span class="summary-icon" aria-hidden="true"><span class="ui-icon material-symbols-rounded" aria-hidden="true">inventory_2</span></span><div><span>Current Stock Value</span><strong>GHS {{ currentStockValue | number:'1.2-2' }}</strong><small>From saved item costs</small></div></article>
+  </section>
+
+  <section class="history-panel">
+    <div class="history-filters">
+      <label class="search-field"><span aria-hidden="true"><span class="ui-icon material-symbols-rounded" aria-hidden="true">search</span></span><input type="search" placeholder="Search by item name..." [(ngModel)]="searchText" (ngModelChange)="currentPage = 1" aria-label="Search inventory history"></label>
+      <select [(ngModel)]="selectedItemType" (ngModelChange)="applyFilters()" aria-label="Filter by item type"><option value="all">All Types</option><option value="board">Board</option><option value="edge-band">Edge Band</option></select>
+      <select [(ngModel)]="selectedMaterial" (ngModelChange)="applyFilters()" aria-label="Filter by material"><option value="all">All Categories</option>@for (material of materials; track material) { <option [value]="material">{{ material }}</option> }</select>
+      <select [(ngModel)]="selectedAction" (ngModelChange)="applyFilters()" aria-label="Filter by action"><option value="all">All Actions</option><option value="in">Stock In</option><option value="out">Stock Out</option><option value="adjustment">Adjustments</option></select>
+      <button class="filter-button" type="button" (click)="applyFilters()"><span aria-hidden="true">▽</span> Filter</button>
+      <button class="export-button" type="button" (click)="exportTransactions()"><span aria-hidden="true"><span class="ui-icon material-symbols-rounded" aria-hidden="true">download</span></span> Export</button>
+    </div>
+
+    <div class="table-wrapper"><table class="history-table">
+      <thead><tr><th class="number-column">#</th><th>Date &amp; Time</th><th>Item Type</th><th>Item Name</th><th>Material / Colour</th><th>Quantity</th><th>Action</th><th>Remarks</th><th>Actions</th></tr></thead>
+      <tbody>
+        @for (transaction of visibleTransactions; track transaction.id; let i = $index) {
+          <tr>
+            <td class="row-number">{{ (currentPage - 1) * pageSize + i + 1 }}</td>
+            <td class="date-cell">{{ transaction.date | appDate:true }}</td>
+            <td><span class="item-type" [class.edge-type]="transaction.unit !== 'boards'">{{ getItemType(transaction) }}</span></td>
+            <td class="item-name">{{ getItemName(transaction) }}</td>
+            <td>{{ transaction.material }}</td>
+            <td class="quantity-cell" [class.negative-quantity]="transaction.quantity < 0">{{ getQuantityLabel(transaction) }}</td>
+            <td><span class="action-pill" [class.stock-in]="getActionKind(transaction) === 'in'" [class.stock-out]="getActionKind(transaction) === 'out'" [class.adjustment]="getActionKind(transaction) === 'adjustment'"><i>{{ getActionKind(transaction) === 'in' ? '↓' : getActionKind(transaction) === 'out' ? '↑' : '•' }}</i>{{ getTransactionLabel(transaction.transactionType) }}</span></td>
+            <td class="remarks-cell" [title]="transaction.notes">{{ transaction.notes || '—' }}</td>
+            <td><div class="row-actions"><button class="view-button" type="button" (click)="viewTransaction(transaction)" [attr.aria-label]="'View transaction ' + transaction.reference" title="View details"><span class="ui-icon material-symbols-rounded" aria-hidden="true">visibility</span></button><button class="delete-button" type="button" (click)="deleteTransaction(transaction)" [attr.aria-label]="'Delete transaction ' + transaction.reference" title="Remove history entry"><span class="ui-icon material-symbols-rounded" aria-hidden="true">delete</span></button></div></td>
+          </tr>
+        } @empty {
+          <tr><td colspan="9" class="empty-row"><div class="empty-state"><span>◴</span><h3>{{ transactions.length ? 'No Matching Transactions' : 'No Stock Transactions Yet' }}</h3><p>{{ transactions.length ? 'Try changing the date range or filters.' : 'Stock additions, usage and adjustments will appear here.' }}</p></div></td></tr>
+        }
+      </tbody>
+    </table></div>
+
+    <footer class="table-footer"><span>Showing {{ filteredTransactions.length ? (currentPage - 1) * pageSize + 1 : 0 }}–{{ visibleEnd }} of {{ filteredTransactions.length }} transactions</span><nav class="pagination" aria-label="History pages"><button type="button" [disabled]="currentPage === 1" (click)="changePage(currentPage - 1)" aria-label="Previous page">‹</button><button type="button" class="page-number">{{ currentPage }}</button><button type="button" [disabled]="currentPage >= totalPages" (click)="changePage(currentPage + 1)" aria-label="Next page">›</button></nav></footer>
+  </section>
+
+  <section class="history-bottom">
+    <article class="activity-summary"><div class="activity-summary-title"><span aria-hidden="true"><span class="ui-icon material-symbols-rounded" aria-hidden="true">bar_chart</span></span><div><strong>Activity Summary</strong><small>Stock movement overview</small></div></div><div class="movement-metric stock-in-metric"><span aria-hidden="true"><span class="ui-icon material-symbols-rounded" aria-hidden="true">inventory_2</span></span><div><strong>Stock In</strong><small>{{ stockInCount | number }} entries</small></div></div><div class="movement-metric stock-out-metric"><span aria-hidden="true"><span class="ui-icon material-symbols-rounded" aria-hidden="true">inventory_2</span></span><div><strong>Stock Out</strong><small>{{ stockOutCount | number }} entries</small></div></div><div class="movement-metric net-metric"><span aria-hidden="true"><span class="ui-icon material-symbols-rounded" aria-hidden="true">check_circle</span></span><div><strong>Net Change</strong><small>{{ netActivity > 0 ? '+' : '' }}{{ netActivity | number }} entries</small></div></div></article>
+    <aside class="history-tip"><span aria-hidden="true">☼</span><strong>Keep your inventory<br>well managed!</strong></aside>
+  </section>
+
+  @if (selectedTransaction; as transaction) {
+    <div class="modal-backdrop" (click)="closeDetails()">
+      <section class="transaction-dialog" role="dialog" aria-modal="true" aria-labelledby="transaction-title" (click)="$event.stopPropagation()">
+        <button class="dialog-close" type="button" aria-label="Close transaction details" (click)="closeDetails()"><span class="ui-icon material-symbols-rounded" aria-hidden="true">close</span></button>
+        <span class="dialog-eyebrow">INVENTORY RECORD</span><h2 id="transaction-title">{{ getItemType(transaction) }} {{ getTransactionLabel(transaction.transactionType) }}</h2>
+        <dl><div><dt>Date &amp; Time</dt><dd>{{ transaction.date | appDate:true }}</dd></div><div><dt>Material / Colour</dt><dd>{{ transaction.material }}</dd></div><div><dt>Quantity</dt><dd>{{ getQuantityLabel(transaction) }}</dd></div><div><dt>Reference</dt><dd>{{ transaction.reference }}</dd></div><div><dt>Remarks</dt><dd>{{ transaction.notes || '—' }}</dd></div></dl>
+        <button class="dialog-done" type="button" (click)="closeDetails()">Close</button>
+      </section>
+    </div>
+  }
+</div>

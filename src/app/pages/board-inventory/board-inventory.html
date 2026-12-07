@@ -1,0 +1,101 @@
+<div class="board-inventory-page" [class.read-only]="!access.canManageInventory()">
+  <header class="inventory-titlebar">
+    <div class="title-icon" aria-hidden="true"><span class="ui-icon material-symbols-rounded" aria-hidden="true">layers</span></div>
+    <div class="title-copy">
+      <h1>Board Stock</h1>
+      <p>Manage and track your board sheets</p>
+    </div>
+    @if (access.canManageInventory()) { <button class="add-stock-button" type="button" (click)="toggleAddForm()">
+      <span aria-hidden="true"><span class="ui-icon material-symbols-rounded" aria-hidden="true">add</span></span> {{ showAddForm ? 'Cancel' : 'Add Board Stock' }}
+    </button> }
+  </header>
+
+  @if (showAddForm && access.canManageInventory()) {
+    <section class="add-stock-panel inventory-panel">
+      <div class="panel-heading">
+        <div><h2>{{ editingBoardId ? 'Edit Board Stock' : 'Add New Board Stock' }}</h2><p>Enter the board material and sheet details.</p></div>
+        <button type="button" class="close-form" aria-label="Close form" (click)="cancelForm()"><span class="ui-icon material-symbols-rounded" aria-hidden="true">close</span></button>
+      </div>
+      <form (ngSubmit)="saveBoard()">
+        <div class="form-grid">
+          <label class="form-group">Board Code<input type="text" name="boardCode" [(ngModel)]="newBoard.boardCode" placeholder="e.g. BD-MDF-18-WH" required></label>
+          <label class="form-group">Matching Edge Band Code<input type="text" name="matchingEdgeBandCode" [(ngModel)]="newBoard.matchingEdgeBandCode" placeholder="e.g. EB-WH-22"></label>
+          <label class="form-group">Material
+            <select name="material" [(ngModel)]="newBoard.material" required>
+              <option value="MDF">MDF</option><option value="Plywood">Plywood</option>
+              <option value="Chipboard">Chipboard</option><option value="Particle Board">Particle Board</option>
+              <option value="Melamine">Melamine</option><option value="Hardwood">Hardwood</option><option value="Other">Other</option>
+            </select>
+          </label>
+          <label class="form-group">Thickness (mm)<input type="number" name="thickness" [(ngModel)]="newBoard.thickness" min="1" required></label>
+          <label class="form-group">Board Length (mm)<input type="number" name="length" [(ngModel)]="newBoard.length" min="1" required></label>
+          <label class="form-group">Board Width (mm)<input type="number" name="width" [(ngModel)]="newBoard.width" min="1" required></label>
+          <label class="form-group">Quantity<input type="number" name="quantity" [(ngModel)]="newBoard.quantity" min="0" step="1" required></label>
+          <label class="form-group">Cost per sheet (GHS)<input type="number" name="unitCost" [(ngModel)]="newBoard.unitCost" min="0" step="0.01"></label>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="cancel-button" (click)="cancelForm()">Cancel</button>
+          <button type="submit" class="save-button">{{ editingBoardId ? 'Save Changes' : 'Save Board Stock' }}</button>
+        </div>
+      </form>
+    </section>
+  }
+
+  <section class="stock-overview-cards" aria-label="Board stock totals">
+    <article class="total-sheets-card">
+      <span class="total-icon" aria-hidden="true"><span class="ui-icon material-symbols-rounded" aria-hidden="true">layers</span></span>
+      <div class="total-copy"><strong>{{ totalBoards | number }}</strong><span>Total Sheets</span></div>
+      <span class="total-trend" aria-label="Tracked stock"><span class="ui-icon material-symbols-rounded" aria-hidden="true">north</span></span>
+    </article>
+    @for (item of materialSummary; track item.name) {
+      <article class="material-summary-card" [class]="'material-summary-card material-color-' + item.colorIndex">
+        <span class="material-icon" aria-hidden="true"><span class="ui-icon material-symbols-rounded" aria-hidden="true">inventory_2</span></span>
+        <div><strong>{{ item.name }}</strong><span>{{ item.quantity | number }} sheets</span></div>
+        <b>{{ item.percent }}%</b>
+      </article>
+    } @empty {
+      <article class="material-summary-card empty-material-summary"><span class="material-icon"><span class="ui-icon material-symbols-rounded" aria-hidden="true">inventory_2</span></span><div><strong>No materials yet</strong><span>Add stock to see a breakdown</span></div></article>
+    }
+  </section>
+
+  <section class="inventory-panel stock-list-panel">
+    <div class="table-toolbar">
+      <label class="search-field"><span aria-hidden="true"><span class="ui-icon material-symbols-rounded" aria-hidden="true">search</span></span><input type="search" [(ngModel)]="searchText" (ngModelChange)="currentPage = 1" placeholder="Search by code or material..." aria-label="Search board stock by code or material"></label>
+      <select class="filter-select" [(ngModel)]="selectedMaterial" (ngModelChange)="currentPage = 1" aria-label="Filter by material"><option value="All Materials">All Materials</option>@for (material of materials; track material) { <option [value]="material">{{ material }}</option> }</select>
+      <select class="filter-select thickness-filter" [(ngModel)]="selectedThickness" (ngModelChange)="currentPage = 1" aria-label="Filter by thickness"><option value="All Thickness">All Thickness</option>@for (thickness of thicknesses; track thickness) { <option [value]="thickness">{{ thickness }} mm</option> }</select>
+      <button class="filter-button" type="button" (click)="applyFilters()"><span aria-hidden="true">▽</span> Filter</button>
+      <button class="export-button" type="button" (click)="exportBoards()"><span aria-hidden="true"><span class="ui-icon material-symbols-rounded" aria-hidden="true">download</span></span> Export</button>
+    </div>
+
+    <div class="table-wrapper">
+      <table class="board-table">
+        <thead><tr><th class="number-column">#</th><th>Board Code</th><th>Edge Band Code</th><th>Material</th><th>Thickness</th><th>Length (mm)</th><th>Width (mm)</th><th>Quantity</th><th>Status</th><th>Date Added</th><th>Actions</th></tr></thead>
+        <tbody>
+          @for (board of visibleBoards; track board.id; let i = $index) {
+            <tr>
+              <td class="row-number">{{ (currentPage - 1) * pageSize + i + 1 }}</td>
+              <td><strong>{{ board.boardCode || '—' }}</strong></td><td>{{ board.matchingEdgeBandCode || '—' }}</td><td><span class="board-material"><span class="board-material-icon" aria-hidden="true"><span class="ui-icon material-symbols-rounded" aria-hidden="true">layers</span></span><strong>{{ board.material }}</strong></span></td>
+              <td>{{ board.thickness }} mm</td><td>{{ board.length }}</td><td>{{ board.width }}</td><td class="quantity-cell">{{ board.quantity }}</td>
+              <td><span class="stock-status" [class.low]="board.quantity > 0 && board.quantity <= 5" [class.out]="board.quantity === 0"><i></i>{{ board.quantity === 0 ? 'Out of Stock' : board.quantity <= 5 ? 'Low Stock' : 'In Stock' }}</span></td>
+              <td>{{ board.dateAdded | appDate }}</td>
+              <td>@if (access.canManageInventory()) { <div class="row-actions"><button class="edit-button" type="button" (click)="editBoard(board)" [attr.aria-label]="'Edit ' + board.material" title="Edit board"><span class="ui-icon material-symbols-rounded" aria-hidden="true">edit</span></button><button class="delete-button" type="button" (click)="deleteBoard(board.id)" [attr.aria-label]="'Delete ' + board.material" title="Delete board"><span class="ui-icon material-symbols-rounded" aria-hidden="true">delete</span></button></div> }</td>
+            </tr>
+          } @empty {
+            <tr><td colspan="11" class="empty-row"><div class="empty-state"><span><span class="ui-icon material-symbols-rounded" aria-hidden="true">layers</span></span><h3>{{ boards.length ? 'No matching board stock' : 'No Board Stock Added' }}</h3><p>{{ boards.length ? 'Try changing the material or thickness filters.' : 'Add your first board stock to start managing inventory.' }}</p></div></td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <footer class="table-footer"><span>Showing {{ filteredBoards.length ? (currentPage - 1) * pageSize + 1 : 0 }}–{{ visibleEnd }} of {{ filteredBoards.length }} boards</span>
+      <nav class="pagination" aria-label="Board stock pages"><button type="button" [disabled]="currentPage === 1" (click)="changePage(currentPage - 1)" aria-label="Previous page">‹</button><button type="button" class="page-number">{{ currentPage }}</button><button type="button" [disabled]="currentPage >= totalPages" (click)="changePage(currentPage + 1)" aria-label="Next page">›</button></nav>
+    </footer>
+  </section>
+
+  <section class="stock-health" aria-label="Board stock health">
+    <article class="health-card healthy-card"><span aria-hidden="true"><span class="ui-icon material-symbols-rounded" aria-hidden="true">check_circle</span></span><div><strong>In Stock</strong><small>{{ inStockSheets | number }} sheets available</small></div></article>
+    <article class="health-card low-card"><span aria-hidden="true"><span class="ui-icon material-symbols-rounded" aria-hidden="true">warning</span></span><div><strong>Low Stock</strong><small>{{ lowStock }} items need attention</small></div></article>
+    <article class="health-card out-card"><span aria-hidden="true"><span class="ui-icon material-symbols-rounded" aria-hidden="true">warning</span></span><div><strong>Out of Stock</strong><small>{{ outOfStock }} items unavailable</small></div></article>
+    <article class="health-card types-card"><span class="types-icon" aria-hidden="true"><span class="ui-icon material-symbols-rounded" aria-hidden="true">bar_chart</span></span><div><strong>Stock Value</strong><small>GHS {{ stockValue | number:'1.2-2' }}</small></div></article>
+  </section>
+</div>

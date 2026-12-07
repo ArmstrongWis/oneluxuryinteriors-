@@ -1,0 +1,125 @@
+<div class="app-shell" [class.app-dark]="appSettings.theme() === 'dark'">
+<aside class="sidebar">
+    <div class="sidebar-scroll-content">
+
+    <div class="brand">
+      <span class="brand-logo-frame" aria-hidden="true"><img class="brand-logo" src="/images/one-luxury-interiors-logo.jpeg" alt=""></span>
+      <h2>ONE LUXURY<br>INTERIORS</h2>
+    </div>
+
+    <div class="menu-label">WORKSPACE</div>
+
+    <nav class="navigation">
+
+      <a routerLink="/dashboard"
+         routerLinkActive="active"
+         class="nav-link">
+        <span class="nav-illustration"><span class="ui-icon material-symbols-rounded" aria-hidden="true">dashboard</span></span> Dashboard
+      </a>
+
+      <a routerLink="/new-project"
+         routerLinkActive="active"
+         class="nav-link">
+        <span class="cutting-machine-icon" aria-hidden="true">
+          <span class="mdi mdi-saw-blade cutting-blade-mark" aria-hidden="true"></span>
+        </span> New Cutting Project
+      </a>
+
+      <a routerLink="/projects"
+         routerLinkActive="active"
+         class="nav-link">
+        <span class="nav-illustration"><span class="ui-icon material-symbols-rounded" aria-hidden="true">folder_open</span></span> Projects
+      </a>
+
+      <div class="menu-label second-label">INVENTORY</div>
+
+      <a routerLink="/stock-overview"
+         routerLinkActive="active"
+         class="nav-link">
+        <span class="nav-illustration"><span class="ui-icon material-symbols-rounded" aria-hidden="true">inventory_2</span></span> Stock Overview
+      </a>
+
+      <a routerLink="/board-inventory"
+         routerLinkActive="active"
+         class="nav-link">
+        <span class="nav-illustration"><span class="ui-icon material-symbols-rounded" aria-hidden="true">layers</span></span> Board Inventory
+      </a>
+
+      <a routerLink="/edge-band-inventory"
+         routerLinkActive="active"
+         class="nav-link">
+        <span class="nav-illustration"><span class="ui-icon material-symbols-rounded edge-band-symbol" aria-hidden="true">measuring_tape</span></span> Edge Band Inventory
+      </a>
+
+      <a routerLink="/stock-history"
+         routerLinkActive="active"
+         class="nav-link">
+        <span class="nav-illustration"><span class="ui-icon material-symbols-rounded" aria-hidden="true">history</span></span> Stock History
+      </a>
+      <a routerLink="/sales" routerLinkActive="active" class="nav-link">
+        <span class="nav-illustration"><span class="ui-icon material-symbols-rounded" aria-hidden="true">point_of_sale</span></span> Sales
+      </a>
+
+      @if (access.canManageUsers()) {
+        <a routerLink="/team" routerLinkActive="active" class="nav-link">
+          <span class="nav-illustration"><span class="ui-icon material-symbols-rounded" aria-hidden="true">groups</span></span> Team &amp; Roles
+        </a>
+      }
+
+      <div class="menu-label second-label">GENERAL</div>
+
+      @if (access.canViewReports()) {
+        <a routerLink="/reports" routerLinkActive="active" class="nav-link">
+          <span class="nav-illustration"><span class="ui-icon material-symbols-rounded" aria-hidden="true">bar_chart</span></span> Reports
+        </a>
+      }
+
+      @if (access.canManageSettings()) {
+        <a routerLink="/settings" routerLinkActive="active" class="nav-link">
+          <span class="nav-illustration"><span class="ui-icon material-symbols-rounded" aria-hidden="true">settings</span></span> Settings
+        </a>
+      }
+
+    </nav>
+
+    <button class="sign-out-button" type="button" (click)="signOut()">Sign Out</button>
+
+    <button class="sidebar-bottom" type="button" (click)="openHelp()" aria-haspopup="dialog" aria-label="Open help guide">
+      <span class="help-icon"><span class="ui-icon material-symbols-rounded" aria-hidden="true">help</span></span>
+      <span class="help-copy"><strong>Need help?</strong><small>Learn how ONE LUXURY INTERIOR works</small></span>
+      <span class="help-open-arrow ui-icon material-symbols-rounded" aria-hidden="true">arrow_forward</span>
+    </button>
+
+    </div>
+  </aside>
+
+  <main class="main-content">
+
+    @if (cloudData.syncError()) {
+      <div class="cloud-sync-warning" role="status">{{ cloudData.syncError() }}</div>
+    }
+
+    <section class="page-content">
+      <router-outlet></router-outlet>
+    </section>
+
+  </main>
+
+</div>
+@if (showHelp) {
+  <div class="help-backdrop" (click)="closeHelp()">
+    <section class="help-dialog" role="dialog" aria-modal="true" aria-labelledby="help-dialog-title" (click)="$event.stopPropagation()">
+      <button class="help-close" type="button" aria-label="Close help guide" (click)="closeHelp()"><span class="ui-icon material-symbols-rounded" aria-hidden="true">close</span></button>
+      <span class="help-dialog-mark"><span class="ui-icon material-symbols-rounded" aria-hidden="true">support_agent</span></span>
+      <p class="help-eyebrow">ONE LUXURY INTERIORS</p>
+      <h2 id="help-dialog-title">How can we help?</h2>
+      <p class="help-intro">Use this quick guide to manage stock and prepare cutting projects.</p>
+      <div class="help-guides">
+        <article><span class="ui-icon material-symbols-rounded" aria-hidden="true">inventory_2</span><div><strong>Manage inventory</strong><p>Add board and edge band stock with their matching codes, sizes and quantities.</p><a routerLink="/board-inventory" (click)="closeHelp()">Open board inventory <span class="ui-icon material-symbols-rounded" aria-hidden="true">arrow_forward</span></a><a routerLink="/edge-band-inventory" (click)="closeHelp()">Open edge band inventory <span class="ui-icon material-symbols-rounded" aria-hidden="true">arrow_forward</span></a></div></article>
+        <article><span class="ui-icon material-symbols-rounded" aria-hidden="true">carpenter</span><div><strong>Create a cutting project</strong><p>Choose a board, enter project parts, set edge banding and rotation, then calculate the layout.</p><a routerLink="/new-project" (click)="closeHelp()">Start a new project <span class="ui-icon material-symbols-rounded" aria-hidden="true">arrow_forward</span></a></div></article>
+        <article><span class="ui-icon material-symbols-rounded" aria-hidden="true">task_alt</span><div><strong>Complete a project</strong><p>Choose who supplied the board and edge band. Stock is deducted only for materials supplied by the workshop.</p><a routerLink="/projects" (click)="closeHelp()">View projects <span class="ui-icon material-symbols-rounded" aria-hidden="true">arrow_forward</span></a></div></article>
+      </div>
+      <button class="help-done" type="button" (click)="closeHelp()">Got it</button>
+    </section>
+  </div>
+}

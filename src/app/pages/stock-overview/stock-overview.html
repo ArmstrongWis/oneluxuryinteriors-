@@ -1,0 +1,100 @@
+<div class="stock-overview-page">
+  <header class="page-heading">
+    <div class="heading-icon" aria-hidden="true"><span class="ui-icon material-symbols-rounded" aria-hidden="true">inventory_2</span></div>
+    <div class="heading-copy">
+      <h1>Stock Overview</h1>
+      <p>Real-time view of your board and edge band stock</p>
+    </div>
+    <div class="current-date"><span class="ui-icon material-symbols-rounded" aria-hidden="true">grid_view</span><time>{{ today | appDate }}</time>⌄</div>
+  </header>
+
+  <section class="stock-summary" aria-label="Inventory summary">
+    <article class="summary-card board-summary-card">
+      <span class="summary-icon" aria-hidden="true"><span class="ui-icon material-symbols-rounded" aria-hidden="true">layers</span></span>
+      <div><span>Board Stock</span><strong>{{ totalBoards | number }}</strong><small>Sheets in Stock</small></div>
+    </article>
+    <article class="summary-card edge-summary-card">
+      <span class="summary-icon" aria-hidden="true"><span class="ui-icon material-symbols-rounded edge-band-symbol" aria-hidden="true">measuring_tape</span></span>
+      <div><span>Edge Band Stock</span><strong>{{ totalEdgeBandLength | number:'1.0-2' }}</strong><small>Metres in Stock</small></div>
+    </article>
+    <article class="summary-card low-summary-card">
+      <span class="summary-icon" aria-hidden="true"><span class="ui-icon material-symbols-rounded" aria-hidden="true">warning</span></span>
+      <div><span>Low Stock Items</span><strong>{{ lowStock + lowEdgeBandStock }}</strong><small>Needs Attention</small></div>
+      <span class="summary-arrow" aria-hidden="true">→</span>
+    </article>
+    <article class="summary-card empty-summary-card">
+      <span class="summary-icon" aria-hidden="true"><span class="ui-icon material-symbols-rounded" aria-hidden="true">inventory_2</span></span>
+      <div><span>Out of Stock</span><strong>{{ outOfStock + outOfEdgeBandStock }}</strong><small>Items</small></div>
+      <span class="summary-arrow" aria-hidden="true">→</span>
+    </article>
+  </section>
+
+  <section class="inventory-panels">
+    <article class="inventory-panel">
+      <header class="panel-heading">
+        <h2><span class="panel-icon board-panel-icon" aria-hidden="true"><span class="ui-icon material-symbols-rounded" aria-hidden="true">inventory_2</span></span> Board Stock</h2>
+        <a routerLink="/board-inventory">View All →</a>
+      </header>
+      <div class="breakdown-content" *ngIf="boards.length; else noBoards">
+        <div class="donut-chart" [style.background]="boardDonut"><div class="donut-hole"><strong>{{ totalBoards | number }}</strong><small>Sheets</small></div></div>
+        <div class="category-list">
+          <div class="category-row" *ngFor="let item of boardBreakdown | slice:0:4">
+            <i [style.backgroundColor]="item.color"></i><strong>{{ item.name }}</strong><span>{{ item.quantity | number }}</span><small>{{ item.percent | number:'1.0-0' }}%</small>
+          </div>
+        </div>
+        <div class="stock-status-list">
+          <h3>Stock Status</h3>
+          <div><i class="status-dot in-stock-dot"></i><strong>In Stock</strong><span>{{ boardInStock }}</span></div>
+          <div><i class="status-dot low-stock-dot"></i><strong>Low Stock</strong><span>{{ lowStock }}</span></div>
+          <div><i class="status-dot out-stock-dot"></i><strong>Out of Stock</strong><span>{{ outOfStock }}</span></div>
+        </div>
+      </div>
+      <ng-template #noBoards><div class="empty-state"><span><span class="ui-icon material-symbols-rounded" aria-hidden="true">layers</span></span><strong>No board stock yet</strong><small>Add boards to see your material breakdown.</small></div></ng-template>
+    </article>
+
+    <article class="inventory-panel">
+      <header class="panel-heading">
+        <h2><span class="panel-icon edge-panel-icon" aria-hidden="true"><span class="ui-icon material-symbols-rounded edge-band-symbol" aria-hidden="true">measuring_tape</span></span> Edge Band Stock</h2>
+        <a routerLink="/edge-band-inventory">View All →</a>
+      </header>
+      <div class="breakdown-content" *ngIf="edgeBands.length; else noEdgeBands">
+        <div class="donut-chart edge-donut" [style.background]="edgeBandDonut"><div class="donut-hole"><strong>{{ totalEdgeBandLength | number:'1.0-0' }}</strong><small>Metres</small></div></div>
+        <div class="category-list">
+          <div class="category-row" *ngFor="let item of edgeBandBreakdown | slice:0:4">
+            <i [style.backgroundColor]="item.color"></i><strong>{{ item.name }}</strong><span>{{ item.quantity | number:'1.0-2' }}</span><small>{{ item.percent | number:'1.0-0' }}%</small>
+          </div>
+        </div>
+        <div class="stock-status-list">
+          <h3>Stock Status</h3>
+          <div><i class="status-dot in-stock-dot"></i><strong>In Stock</strong><span>{{ edgeBandsInStock }}</span></div>
+          <div><i class="status-dot low-stock-dot"></i><strong>Low Stock</strong><span>{{ lowEdgeBandStock }}</span></div>
+          <div><i class="status-dot out-stock-dot"></i><strong>Out of Stock</strong><span>{{ outOfEdgeBandStock }}</span></div>
+        </div>
+      </div>
+      <ng-template #noEdgeBands><div class="empty-state"><span><span class="ui-icon material-symbols-rounded" aria-hidden="true">layers</span></span><strong>No edge band stock yet</strong><small>Add edge band to see your colour breakdown.</small></div></ng-template>
+    </article>
+  </section>
+
+  <section class="inventory-panel history-panel">
+    <header class="panel-heading">
+      <h2><span class="panel-icon history-icon" aria-hidden="true"><span class="ui-icon material-symbols-rounded" aria-hidden="true">layers</span></span> Recent Stock History</h2>
+      <a routerLink="/stock-history">View All History →</a>
+    </header>
+    <div class="history-table-wrap" *ngIf="recentTransactions.length; else noTransactions">
+      <table class="history-table">
+        <thead><tr><th>Date</th><th>Item Type</th><th>Material / Colour</th><th>Quantity</th><th>Action</th><th>Remarks</th></tr></thead>
+        <tbody>
+          <tr *ngFor="let transaction of recentTransactions">
+            <td class="history-date">{{ transaction.date | appDate:true }}</td>
+            <td><span class="item-type" [class.board-type]="getTransactionItemType(transaction) === 'Board'" [class.edge-type]="getTransactionItemType(transaction) === 'Edge Band'">{{ getTransactionItemType(transaction) }}</span></td>
+            <td class="history-material">{{ transaction.material }}</td>
+            <td class="history-quantity" [class.positive-quantity]="transaction.quantity > 0" [class.negative-quantity]="transaction.quantity < 0">{{ transaction.quantity > 0 ? '+' : '' }}{{ transaction.quantity | number:'1.0-2' }} {{ transaction.unit }}</td>
+            <td><span class="action-pill" [class.stock-in]="getTransactionActionClass(transaction) === 'stock-in'" [class.stock-out]="getTransactionActionClass(transaction) === 'stock-out'">{{ getTransactionAction(transaction) }}</span></td>
+            <td class="history-remarks">{{ transaction.notes || transaction.reference }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <ng-template #noTransactions><div class="empty-state history-empty"><span><span class="ui-icon material-symbols-rounded" aria-hidden="true">schedule</span></span><strong>No stock history yet</strong><small>Inventory activity will appear here.</small></div></ng-template>
+  </section>
+</div>

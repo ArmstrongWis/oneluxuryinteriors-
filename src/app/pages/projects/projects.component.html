@@ -1,0 +1,104 @@
+<div class="projects-page">
+  <header class="page-header">
+    <div class="heading-icon" aria-hidden="true"><span class="ui-icon material-symbols-rounded" aria-hidden="true">folder_open</span></div>
+    <div class="heading-copy">
+      <h1>Projects</h1>
+      <p>View, manage and open your cutting projects</p>
+    </div>
+    <button class="create-project-btn" type="button" (click)="createNewProject()"><span class="ui-icon material-symbols-rounded" aria-hidden="true">add</span> New Project</button>
+  </header>
+
+  <section class="projects-summary" aria-label="Project totals">
+    <article class="summary-card total-card"><span class="summary-icon" aria-hidden="true"><span class="ui-icon material-symbols-rounded" aria-hidden="true">layers</span></span><div><strong>{{ projects.length }}</strong><span>Total Projects</span></div></article>
+    <article class="summary-card completed-card"><span class="summary-icon" aria-hidden="true"><span class="ui-icon material-symbols-rounded" aria-hidden="true">check_circle</span></span><div><strong>{{ completedCount }}</strong><span>Completed</span></div></article>
+    <article class="summary-card progress-card"><span class="summary-icon" aria-hidden="true"><span class="ui-icon material-symbols-rounded" aria-hidden="true">schedule</span></span><div><strong>{{ inProgressCount }}</strong><span>In Progress</span></div></article>
+    <article class="summary-card archived-card"><span class="summary-icon" aria-hidden="true"><span class="ui-icon material-symbols-rounded" aria-hidden="true">description</span></span><div><strong>{{ archivedCount }}</strong><span>Archived</span></div></article>
+  </section>
+
+  <section class="projects-workspace">
+    <article class="projects-list-card">
+      <div class="list-heading">
+        <h2><span class="ui-icon material-symbols-rounded" aria-hidden="true">grid_view</span> Projects List</h2>
+        <label class="project-search"><span class="ui-icon material-symbols-rounded" aria-hidden="true">search</span><input type="search" [(ngModel)]="searchText" (ngModelChange)="currentPage = 1" placeholder="Search projects..." aria-label="Search projects"></label>
+      </div>
+
+      <div class="project-table-wrap" *ngIf="filteredProjects.length; else emptyProjects">
+        <table class="projects-table">
+          <thead><tr><th>#</th><th>Project Name</th><th>Date Created</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody>
+            <tr *ngFor="let project of pagedProjects; let i = index" [class.selected-row]="selectedProject?.id === project.id" (click)="selectProject(project)">
+              <td class="row-number">{{ (currentPage - 1) * pageSize + i + 1 }}</td>
+              <td class="project-name">{{ project.projectName }}</td>
+              <td class="project-date">{{ formatDate(project.savedAt) }}</td>
+              <td><span class="status-pill" [ngClass]="statusClass(project)">{{ projectStatus(project) }}</span></td>
+              <td>
+                <div class="action-buttons">
+                  <button class="icon-action view-action" type="button" title="Preview project" [attr.aria-label]="'Preview ' + project.projectName" (click)="$event.stopPropagation(); selectProject(project)">
+                    <span class="material-symbols-rounded action-mark" aria-hidden="true">visibility</span>
+                  </button>
+                  <button class="icon-action open-action" type="button" title="Open project" [attr.aria-label]="'Open ' + project.projectName" (click)="$event.stopPropagation(); openProject(project)">
+                    <span class="material-symbols-rounded action-mark" aria-hidden="true">edit</span>
+                  </button>
+                  @if (access.canManageInventory()) { <button class="icon-action delete-action" type="button" title="Delete project" [attr.aria-label]="'Delete ' + project.projectName" (click)="$event.stopPropagation(); deleteProject(project.id)">
+                    <span class="material-symbols-rounded action-mark" aria-hidden="true">delete</span>
+                  </button> }
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <ng-template #emptyProjects>
+        <div class="empty-projects">
+          <div class="empty-icon"><span class="ui-icon material-symbols-rounded" aria-hidden="true">folder_open</span></div>
+          <h3>{{ projects.length ? 'No matching projects' : 'No projects yet' }}</h3>
+          <p>{{ projects.length ? 'Try another search term.' : 'Your saved cutting projects will appear here.' }}</p>
+          <button *ngIf="!projects.length" class="create-project-btn" type="button" (click)="createNewProject()">Create Your First Project</button>
+        </div>
+      </ng-template>
+
+      <footer class="list-footer" *ngIf="filteredProjects.length">
+        <span>Showing {{ visibleStart }}–{{ visibleEnd }} of {{ filteredProjects.length }} projects</span>
+        <nav class="pagination" aria-label="Project pages">
+          <button type="button" aria-label="Previous page" [disabled]="currentPage === 1" (click)="changePage(currentPage - 1)">←</button>
+          <button *ngFor="let page of pageNumbers" type="button" [class.current-page]="page === currentPage" [attr.aria-current]="page === currentPage ? 'page' : null" (click)="changePage(page)">{{ page }}</button>
+          <button type="button" aria-label="Next page" [disabled]="currentPage === totalPages" (click)="changePage(currentPage + 1)">→</button>
+        </nav>
+      </footer>
+    </article>
+
+    <article class="preview-card" *ngIf="selectedProject as project">
+      <div class="preview-heading">
+        <h2><span class="ui-icon material-symbols-rounded" aria-hidden="true">inventory_2</span> Project Preview</h2>
+        <button type="button" (click)="openProject(project)">View Details →</button>
+      </div>
+      <div class="preview-board-area" *ngIf="project.optimizationResult.sheets[0] as sheet; else noPreview">
+        <div class="preview-length"><span></span><strong>{{ project.boardLength }} {{ project.measurementUnit }}</strong></div>
+        <div class="preview-board-row">
+          <div class="preview-width"><span></span><strong>{{ project.boardWidth }} {{ project.measurementUnit }}</strong></div>
+          <div class="preview-board" [style.aspect-ratio]="project.boardLength + ' / ' + project.boardWidth">
+            <div *ngFor="let placement of sheet.placements" class="preview-piece"
+              [style.left.%]="placement.x / project.boardLength * 100"
+              [style.top.%]="placement.y / project.boardWidth * 100"
+              [style.width.%]="placement.length / project.boardLength * 100"
+              [style.height.%]="placement.width / project.boardWidth * 100">
+              <span>{{ placement.length }} × {{ placement.width }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <ng-template #noPreview><div class="no-preview">No board layout is available for this project.</div></ng-template>
+    </article>
+  </section>
+
+  <section class="project-footer-row" *ngIf="selectedProject as project">
+    <div class="project-details-bar">
+      <div class="detail-item"><span class="detail-icon material-icon"><span class="ui-icon material-symbols-rounded" aria-hidden="true">inventory_2</span></span><div><small>Material</small><strong>{{ project.boardMaterial }}</strong></div></div>
+      <div class="detail-item"><span class="detail-icon thickness-icon"><span class="ui-icon material-symbols-rounded" aria-hidden="true">layers</span></span><div><small>Thickness</small><strong>{{ project.boardThickness }} {{ project.measurementUnit }}</strong></div></div>
+      <div class="detail-item"><span class="detail-icon size-icon"><span class="ui-icon material-symbols-rounded" aria-hidden="true">straighten</span></span><div><small>Sheet Size</small><strong>{{ project.boardLength }} × {{ project.boardWidth }} {{ project.measurementUnit }}</strong></div></div>
+      <div class="detail-item method-item"><span class="detail-icon method-icon"><span class="ui-icon material-symbols-rounded" aria-hidden="true">settings</span></span><div><small>Cutting Method</small><strong>{{ project.cuttingSettings.cuttingMethod }}</strong></div></div>
+    </div>
+    <button class="open-project-button" type="button" (click)="openProject(project)"><span class="ui-icon material-symbols-rounded" aria-hidden="true">play_arrow</span> Open Project <span class="ui-icon material-symbols-rounded" aria-hidden="true">chevron_right</span></button>
+  </section>
+</div>

@@ -1,0 +1,84 @@
+<div class="edge-inventory-page" [class.read-only]="!access.canManageInventory()">
+  <header class="inventory-titlebar">
+    <div class="title-icon" aria-hidden="true"><span class="ui-icon material-symbols-rounded edge-band-symbol" aria-hidden="true">measuring_tape</span></div>
+    <div class="title-copy"><h1>Edge Band Stock</h1><p>Manage your edge band inventory</p></div>
+    <button class="add-stock-button" type="button" (click)="toggleAddForm()"><span aria-hidden="true"><span class="ui-icon material-symbols-rounded" aria-hidden="true">add</span></span> {{ showAddForm ? 'Cancel' : 'Add Edge Band Stock' }}</button>
+  </header>
+
+  @if (showAddForm) {
+    <section class="add-stock-panel inventory-panel">
+      <div class="panel-heading"><div><h2>{{ editingEdgeBandId ? 'Edit Edge Band Stock' : 'Add Edge Band Stock' }}</h2><p>Enter the edge band type, colour, length and cost details.</p></div><button type="button" class="close-form" aria-label="Close form" (click)="cancelForm()"><span class="ui-icon material-symbols-rounded" aria-hidden="true">close</span></button></div>
+      <form (ngSubmit)="saveEdgeBand()">
+        <div class="form-grid">
+          <label class="form-group">Edge Band Code<input type="text" name="edgeBandCode" [(ngModel)]="newEdgeBand.edgeBandCode" placeholder="e.g. EB-WH-22" required></label>
+          <label class="form-group">Matching Board Code<input type="text" name="matchingBoardCode" [(ngModel)]="newEdgeBand.matchingBoardCode" placeholder="e.g. BD-MDF-18-WH"></label>
+          <label class="form-group">Edge Band Type<input type="text" name="type" [(ngModel)]="newEdgeBand.type" placeholder="e.g. PVC, ABS, Veneer" required></label>
+          <label class="form-group">Colour<input type="text" name="colour" [(ngModel)]="newEdgeBand.colour" placeholder="e.g. White, Black, Oak" required></label>
+          <label class="form-group">Colour Code (optional)<input type="text" name="colourCode" [(ngModel)]="newEdgeBand.colourCode" placeholder="Supplier colour code"></label>
+          <label class="form-group">Thickness (mm)<input type="number" name="thickness" [(ngModel)]="newEdgeBand.thickness" min="0.1" step="0.1" required></label>
+          <label class="form-group">Length (metres)<input type="number" name="length" [(ngModel)]="newEdgeBand.length" min="0" step="0.01" required></label>
+          <label class="form-group">Cost per metre (GHS)<input type="number" name="unitCost" [(ngModel)]="newEdgeBand.unitCost" min="0" step="0.01"></label>
+        </div>
+        <div class="form-actions"><button type="button" class="cancel-button" (click)="cancelForm()">Cancel</button><button type="submit" class="save-button">{{ editingEdgeBandId ? 'Save Changes' : 'Save Edge Band Stock' }}</button></div>
+      </form>
+    </section>
+  }
+
+  <section class="stock-overview-cards" aria-label="Edge band stock totals">
+    <article class="total-length-card"><span class="roll-icon" aria-hidden="true"><span class="ui-icon material-symbols-rounded edge-band-symbol" aria-hidden="true">measuring_tape</span></span><div><strong>{{ totalLength | number:'1.0-2' }}</strong><span>Total Metres</span></div><small>m</small></article>
+    <article class="metric-card in-stock-metric"><span class="metric-icon" aria-hidden="true"><span class="ui-icon material-symbols-rounded" aria-hidden="true">check_circle</span></span><div><strong>{{ inStockLength | number:'1.0-2' }}</strong><span>In Stock (m)</span></div></article>
+    <article class="metric-card low-stock-metric"><span class="metric-icon" aria-hidden="true"><span class="ui-icon material-symbols-rounded" aria-hidden="true">warning</span></span><div><strong>{{ lowStock }}</strong><span>Low Stock</span></div></article>
+    <article class="metric-card out-stock-metric"><span class="metric-icon" aria-hidden="true"><span class="ui-icon material-symbols-rounded" aria-hidden="true">inventory_2</span></span><div><strong>{{ outOfStock }}</strong><span>Out of Stock</span></div></article>
+  </section>
+
+  <section class="inventory-panel stock-list-panel">
+    <div class="table-toolbar">
+      <label class="search-field"><span aria-hidden="true"><span class="ui-icon material-symbols-rounded" aria-hidden="true">search</span></span><input type="search" [(ngModel)]="searchText" (ngModelChange)="currentPage = 1" placeholder="Search by code, type or colour..." aria-label="Search edge band stock by code, type or colour"></label>
+      <select class="filter-select" [(ngModel)]="selectedColour" (ngModelChange)="currentPage = 1" aria-label="Filter by colour"><option value="All Colours">All Colours</option>@for (colour of colours; track colour) { <option [value]="colour">{{ colour }}</option> }</select>
+      <select class="filter-select" [(ngModel)]="selectedThickness" (ngModelChange)="currentPage = 1" aria-label="Filter by thickness"><option value="All Thicknesses">All Thicknesses</option>@for (thickness of thicknesses; track thickness) { <option [value]="thickness">{{ thickness }} mm</option> }</select>
+      <button class="filter-button" type="button" (click)="applyFilters()"><span aria-hidden="true">▽</span> Filter</button>
+      <button class="export-button" type="button" (click)="exportEdgeBands()"><span aria-hidden="true"><span class="ui-icon material-symbols-rounded" aria-hidden="true">download</span></span> Export</button>
+    </div>
+
+    <div class="table-wrapper"><table class="edge-table">
+      <thead><tr><th class="number-column">#</th><th>Edge Band Code</th><th>Board Code</th><th>Type</th><th>Colour</th><th>Thickness</th><th>Length (m)</th><th>Status</th><th>Date Added</th><th>Actions</th></tr></thead>
+      <tbody>
+        @for (edgeBand of visibleEdgeBands; track edgeBand.id; let i = $index) {
+          <tr>
+            <td class="row-number">{{ (currentPage - 1) * pageSize + i + 1 }}</td>
+            <td><strong>{{ edgeBand.edgeBandCode || '—' }}</strong></td><td>{{ edgeBand.matchingBoardCode || '—' }}</td><td><span class="edge-type-cell"><span class="edge-roll" aria-hidden="true"><span class="ui-icon material-symbols-rounded edge-band-symbol" aria-hidden="true">measuring_tape</span></span><strong>{{ edgeBand.type }}</strong></span></td>
+            <td><span class="colour-cell"><i [style.backgroundColor]="colourSwatch(edgeBand.colour)"></i>{{ edgeBand.colour }} <small *ngIf="edgeBand.colourCode">{{ edgeBand.colourCode }}</small></span></td>
+            <td>{{ edgeBand.thickness }} mm</td><td class="length-cell">{{ edgeBand.length | number:'1.0-2' }} m</td>
+            <td><span class="stock-status" [class.low]="edgeBand.length > 0 && edgeBand.length <= 10" [class.out]="edgeBand.length <= 0"><i></i>{{ edgeBand.length <= 0 ? 'Out of Stock' : edgeBand.length <= 10 ? 'Low Stock' : 'In Stock' }}</span></td>
+            <td>{{ edgeBand.dateAdded | appDate }}</td>
+            <td><div class="row-actions"><button class="edit-button" type="button" (click)="editEdgeBand(edgeBand)" [attr.aria-label]="'Edit ' + edgeBand.type + ' ' + edgeBand.colour" title="Edit edge band"><span class="ui-icon material-symbols-rounded" aria-hidden="true">edit</span></button><button class="delete-button" type="button" (click)="deleteEdgeBand(edgeBand.id)" [attr.aria-label]="'Delete ' + edgeBand.type + ' ' + edgeBand.colour" title="Delete edge band"><span class="ui-icon material-symbols-rounded" aria-hidden="true">delete</span></button></div></td>
+          </tr>
+        } @empty {
+          <tr><td colspan="10" class="empty-row"><div class="empty-state"><span><span class="ui-icon material-symbols-rounded edge-band-symbol" aria-hidden="true">measuring_tape</span></span><h3>{{ edgeBands.length ? 'No matching edge band stock' : 'No Edge Band Stock Added' }}</h3><p>{{ edgeBands.length ? 'Try changing your search or filters.' : 'Add your first edge band stock to start tracking length.' }}</p></div></td></tr>
+        }
+      </tbody>
+    </table></div>
+    <footer class="table-footer"><span>Showing {{ filteredEdgeBands.length ? (currentPage - 1) * pageSize + 1 : 0 }}–{{ visibleEnd }} of {{ filteredEdgeBands.length }} edge band items</span><nav class="pagination" aria-label="Edge band pages"><button type="button" [disabled]="currentPage === 1" (click)="changePage(currentPage - 1)" aria-label="Previous page">‹</button><button type="button" class="page-number">{{ currentPage }}</button><button type="button" [disabled]="currentPage >= totalPages" (click)="changePage(currentPage + 1)" aria-label="Next page">›</button></nav></footer>
+  </section>
+
+  <section class="edge-bottom-grid">
+    <article class="inventory-panel edge-summary-panel">
+      <h2><span aria-hidden="true"><span class="ui-icon material-symbols-rounded" aria-hidden="true">bar_chart</span></span> Edge Band Stock Summary</h2>
+      <div class="type-breakdown">
+        @for (item of typeSummary; track item.type) {
+          <div class="type-breakdown-item"><span class="breakdown-roll" aria-hidden="true"><span class="ui-icon material-symbols-rounded edge-band-symbol" aria-hidden="true">measuring_tape</span></span><div><strong>{{ item.type }}</strong><b>{{ item.length | number:'1.0-2' }} m</b><small>{{ item.percent }}%</small></div></div>
+        } @empty { <p class="no-breakdown">Edge band totals will appear here when stock is added.</p> }
+        <div class="edge-stock-value"><span aria-hidden="true"><span class="ui-icon material-symbols-rounded" aria-hidden="true">check_circle</span></span><div><strong>Total Value</strong><b>GHS {{ totalStockValue | number:'1.2-2' }}</b></div></div>
+      </div>
+    </article>
+
+    <article class="inventory-panel recent-activity-panel">
+      <div class="recent-heading"><h2><span aria-hidden="true"><span class="ui-icon material-symbols-rounded" aria-hidden="true">schedule</span></span> Recent Edge Band Activity</h2><a routerLink="/stock-history">View All History →</a></div>
+      <div class="activity-table-wrap"><table class="activity-table"><thead><tr><th>Date</th><th>Material / Colour</th><th>Quantity</th><th>Action</th></tr></thead><tbody>
+        @for (transaction of recentEdgeTransactions; track transaction.id) {
+          <tr><td>{{ transaction.date | appDate:true }}</td><td>{{ transaction.material }}</td><td>{{ transaction.quantity > 0 ? '+' : '' }}{{ transaction.quantity | number:'1.0-2' }} m</td><td><span class="activity-action" [class.used]="transaction.quantity < 0">{{ transaction.quantity < 0 ? 'Used' : transaction.transactionType === 'adjustment' ? 'Adjusted' : 'Added' }}</span></td></tr>
+        } @empty { <tr><td colspan="4" class="no-activity">No edge band activity yet.</td></tr> }
+      </tbody></table></div>
+    </article>
+  </section>
+</div>

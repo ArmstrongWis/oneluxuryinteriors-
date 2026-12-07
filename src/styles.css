@@ -1,0 +1,528 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200');
+
+:root {
+  /* SketchCut Professional Theme */
+
+  --sc-primary: #138b83;
+  --sc-primary-dark: #0e716b;
+  --sc-primary-light: #dcefeb;
+
+  --sc-sidebar: #172b43;
+  --sc-sidebar-hover: #243c56;
+  --sc-sidebar-active: #2d4b65;
+
+  --sc-background: #edf1f5;
+  --sc-surface: #f8fafc;
+  --sc-card: #ffffff;
+
+  --sc-text: #243447;
+  --sc-text-secondary: #667789;
+  --sc-text-muted: #8b9aaa;
+
+  --sc-border: #dce4eb;
+  --sc-shadow: 0 4px 18px rgba(29, 48, 69, 0.06);
+
+  --sc-success: #23845d;
+  --sc-warning: #c58a32;
+  --sc-danger: #c65353;
+}
+
+.title-icon > img,
+.heading-icon > img,
+.settings-title-icon > img,
+.title-icon > .ui-icon,
+.heading-icon > .ui-icon,
+.settings-title-icon > .ui-icon {
+  display: block;
+  width: 72%;
+  height: 72%;
+  object-fit: contain;
+}
+
+/* App-wide appearance overrides; the sidebar is intentionally excluded. */
+.app-shell.app-dark{background:#101827;color:#e9eff9}
+.app-shell.app-dark .main-content,.app-shell.app-dark .page-content{background:#101827!important;color:#e9eff9}
+.app-shell.app-dark .page-content :is(section,article,aside,.card,.panel,.settings-card,.inventory-panel,.report-panel,.history-panel,.project-card,.project-details-card,.pieces-summary-card,.layout-reference-panel,.optimization-notes-card,.sheet-details-card,.result-actions-card,.project-completion-panel,.material-requirements,.edge-band-selection,.edge-band-summary,.completion-details,.band-details){background-color:#1c293c;border-color:#34445d;color:#e9eff9}
+.app-shell.app-dark .page-content :is(h1,h2,h3,h4,h5,label,dt,dd,strong,th,td,.section-heading,.setting-row>span:first-child){color:#e9eff9}
+.app-shell.app-dark .page-content :is(p,small,.card-description,.section-heading p,.dashboard-title-area p,.history-date,.history-material,.history-remarks){color:#b2c0d4}
+.app-shell.app-dark .page-content :is(input:not([type=checkbox]),select,textarea){border-color:#465773!important;background:#142033!important;color:#edf3fc!important}
+.app-shell.app-dark .page-content :is(input,select,textarea)::placeholder{color:#9aabc2}
+.app-shell.app-dark .page-content :is(table th,thead th){border-color:#3a4c66;background:#26364d;color:#f0f5fc}
+.app-shell.app-dark .page-content :is(table td){border-color:#34445c;color:#e2eaf5}
+.app-shell.app-dark .page-content :is(.empty-state,.empty-dashboard,.empty-layout,.empty-stock){border-color:#40516b;background:#19263a;color:#b7c4d7}
+.app-shell.app-dark .page-content :is(.setting-row,.requirement-row,.sheet-card-footer){border-color:#394a63}
+.app-shell.app-dark .page-content :is(.material-requirements,.edge-band-selection,.completion-reference,.supply-option,.piece-summary-head,.edge-summary span){background-color:#24334a;color:#e9eff9}
+.app-shell.app-dark .page-content :is(.summary-card,.stat-card,.quick-action,.summary-metric,.stat-metric){color:#fff}
+.app-shell.app-dark .page-content button:not(.nav-link){color:inherit}
+.app-shell.app-dark .page-content .save-settings-button,.app-shell.app-dark .page-content .complete-project-button,.app-shell.app-dark .page-content .save-project-button,.app-shell.app-dark .page-content .quick-action{color:#fff}
+.app-shell.app-dark .page-content .selected,.app-shell.app-dark .page-content button.active{color:#fff}
+.app-shell.app-dark .page-content .settings-message{background:#233750;border-color:#3c5d84;color:#dceaff}
+.app-shell.app-dark .page-content .settings-message span{color:#82b7ff}
+.app-shell.app-dark .page-content .settings-savebar{color:#e9eff9}
+
+* {
+  box-sizing: border-box;
+}
+
+:root {
+  --app-ui-scale: 1;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  font-family: 'Inter', Arial, sans-serif;
+}
+
+body {
+  zoom: var(--app-ui-scale, 1);
+}
+
+body {
+  background: var(--sc-background);
+  color: var(--sc-text);
+}
+
+/* Smooth, comfortable scrolling */
+
+html {
+  scroll-behavior: smooth;
+}
+
+/* Consistent form controls */
+
+input,
+select,
+textarea,
+button {
+  font-family: inherit;
+}
+
+/* Text selection */
+
+::selection {
+  background: #c5e8e3;
+  color: #173b43;
+}
+
+/* Scrollbar */
+
+::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+
+::-webkit-scrollbar-track {
+  background: #e8edf2;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #bdc9d4;
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #9eafbd;
+}
+
+.app-shell .page-content .completion-details,.app-shell .page-content .band-details{width:min(100%,820px);justify-self:center}
+.app-shell .page-content .completion-details>summary,.app-shell .page-content .band-details>summary{padding:10px 14px;font-size:15px}
+.app-shell .page-content .completion-details .project-completion-panel{margin:0;padding:12px}
+.app-shell .page-content .supply-requirements-grid{margin-top:8px;padding:0;background:transparent;border:0}
+.app-shell .page-content .completion-details .section-heading p,.app-shell .page-content .edge-band-summary .section-heading p{font-size:14px;line-height:1.45}
+.app-shell .page-content .completion-details .completion-reference span{font-size:13px}
+.app-shell .page-content .completion-details .supply-option strong{font-size:14px}
+.app-shell .page-content .completion-details .supply-option small{font-size:12px}
+.app-shell .page-content .completion-details .required-material strong,.app-shell .page-content .completion-details .requirement-value strong{font-size:14px}
+.app-shell .page-content .completion-details .required-material small,.app-shell .page-content .completion-details .requirement-value small,.app-shell .page-content .completion-details .supply-amount-control label{font-size:12px}
+.app-shell .page-content .completion-details .supply-amount-control input{font-size:14px}
+.app-shell .page-content .completion-details .complete-project-button{font-size:14px}
+.app-shell .page-content .supply-requirement-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.app-shell .page-content .edge-band-summary{margin:0 auto;padding:9px 11px}
+.app-shell .page-content .edge-band-column span{font-size:11px}
+.app-shell .page-content .edge-band-column strong{font-size:14px}
+.app-shell .page-content .project-details-card,.app-shell .page-content .pieces-summary-card,.app-shell .page-content .optimization-notes-card,.app-shell .page-content .sheet-details-card{padding:9px}
+.app-shell .page-content .project-details-card h2,.app-shell .page-content .pieces-summary-card h2,.app-shell .page-content .optimization-notes-card h2,.app-shell .page-content .sheet-details-card h2{font-size:16px}
+.app-shell .page-content .project-details-card dl div{font-size:12px}
+.app-shell .page-content .piece-summary-head,.app-shell .page-content .piece-summary-row{font-size:13px}
+.app-shell .page-content .optimization-notes-card p{font-size:13px}
+.app-shell .page-content .sheet-details-card table{font-size:12px}
+.app-shell .page-content .sheet-details-card th,.app-shell .page-content .sheet-details-card td{padding:5px}
+.app-shell .page-content .layout-column .result-actions-card{width:min(100%,360px);align-self:center;margin:0;padding:9px;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.app-shell .page-content .result-actions-card button{min-height:38px;font-size:12px}
+@media(max-width:750px){.app-shell .page-content .supply-requirement-row{grid-template-columns:minmax(0,1fr)}.app-shell .page-content .supply-requirement-row .requirement-value{grid-column:auto}}
+.print-sheet-pack{display:none}
+.print-pack-header{margin-bottom:12mm;text-align:center;color:#15233b}
+.print-pack-header h1{margin:0 0 4mm;font-size:20pt}
+.print-pack-header p{margin:2mm 0;font-size:11pt}
+.print-pack-header .print-unplaced-warning{margin-top:5mm;color:#a6202a;font-weight:800}
+.print-sheet-page{break-inside:avoid;page-break-inside:avoid;color:#15233b}
+.print-sheet-page:last-of-type{break-after:auto;page-break-after:auto}
+.print-sheet-page>header{display:flex;align-items:baseline;justify-content:space-between;gap:4mm;margin-bottom:4mm;border-bottom:1px solid #b9c4d2}
+.print-sheet-page>header h2{font-size:12pt}
+.print-sheet-page>header span,.print-sheet-page>footer{font-size:10pt;font-weight:700}
+.print-board-dimensions{text-align:center;font-size:11pt;font-weight:800}
+.print-board-row{display:grid;grid-template-columns:12mm minmax(0,1fr);align-items:center;gap:3mm;max-width:270mm;margin:3mm auto}
+.print-board-height{writing-mode:vertical-rl;transform:rotate(180deg);text-align:center;font-size:10pt;font-weight:800}
+.print-board{position:relative;width:100%;overflow:hidden;border:1.2mm solid #916839;background:repeating-linear-gradient(0deg,#d5a86f 0,#e2bc8b 2mm,#d3a66c 4mm);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.print-piece{position:absolute;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:1mm;background:#d9f2e5;border:.35mm solid #188b52;box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.print-piece>span{display:flex;max-width:100%;flex-direction:column;align-items:center;text-align:center;line-height:1.15}
+.print-piece strong,.print-piece small{font-size:7pt;font-weight:700;white-space:nowrap}
+.print-sheet-page>footer{text-align:right;margin-top:3mm}
+@page{size:A4 landscape;margin:10mm}
+@media print{
+  body{background:#fff!important}
+  .app-shell .sidebar,.app-shell .main-content>.page-content>*:not(app-optimization-results){display:none!important}
+  .app-shell .main-content,.app-shell .page-content{display:block!important;width:100%!important;margin:0!important;padding:0!important;background:#fff!important}
+  .app-shell .page-content app-optimization-results{display:block!important}
+  .app-shell .page-content .results-page{display:block!important;width:100%!important;max-width:none!important;margin:0!important;padding:0!important}
+  .app-shell .page-content .results-page>*:not(.print-sheet-pack){display:none!important}
+  .app-shell .page-content .results-page .print-sheet-pack{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:6mm;color:#15233b!important}
+  .app-shell .page-content .print-pack-header{grid-column:1/-1;margin-bottom:2mm}
+  .app-shell .page-content .print-board-row{grid-template-columns:8mm minmax(0,1fr);gap:2mm;margin:1mm auto}
+  .app-shell .page-content .print-board{max-width:230mm;max-height:90mm;justify-self:center}
+  .app-shell .page-content .print-sheet-page>footer{margin-top:1mm}
+  .print-sheet-page>header h2{color:#15233b!important}
+  .app-shell .page-content .print-single-sheet{grid-template-columns:minmax(0,1fr)!important}
+  .app-shell .page-content .print-single-sheet .print-board{max-height:125mm}
+  .app-shell .page-content .print-compact-sheets .print-board{max-height:52mm}
+  .app-shell .page-content .print-compact-sheets .print-sheet-page:nth-of-type(4n){break-after:page;page-break-after:always}
+  .app-shell .page-content .print-compact-sheets .print-sheet-page:last-of-type{break-after:auto;page-break-after:auto}
+}
+
+
+.brand-blade { width:68%; height:68%; }
+.material-symbols-rounded {
+  font-family: 'Material Symbols Rounded';
+  font-weight: normal;
+  font-style: normal;
+  font-feature-settings: 'liga';
+  font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
+  -webkit-font-smoothing: antialiased;
+}
+.ui-icon { display:inline-grid; place-items:center; width:1em; height:1em; flex:0 0 auto; vertical-align:-0.14em; color:currentColor; font-size:1em; }
+.edge-band-symbol { font-variation-settings:'FILL' 1,'wght' 650,'GRAD' 0,'opsz' 24; }
+.nav-illustration .ui-icon { width:25px; height:25px; font-size:24px; }
+.title-icon > .ui-icon, .heading-icon > .ui-icon, .settings-title-icon > .ui-icon { width:72%; height:72%; font-size:30px; }
+
+
+/* Screenshot-matched optimization results workspace */
+.results-page{display:flex;flex-direction:column;gap:12px;max-width:1500px;padding:10px 20px 26px;color:#12251c}
+.optimization-topbar{display:flex;min-height:46px;align-items:center;gap:14px}
+.optimization-topbar h1{margin:0;color:#14231e;font-size:21px;font-weight:800;letter-spacing:-.35px}
+.optimization-topbar .back-button{display:grid;width:44px;height:42px;place-items:center;padding:0;border:1px solid #e2e8e5;border-radius:11px;background:#fff;color:#173c30;font-size:19px}
+.topbar-actions{display:flex;align-items:center;gap:9px;margin-left:auto}
+.topbar-button,.optimization-topbar .save-project-button{display:inline-flex;min-height:39px;align-items:center;justify-content:center;gap:8px;padding:0 14px;border:1px solid #e0e7e3;border-radius:9px;background:#fff;color:#17251f;font-family:inherit;font-size:13px;font-weight:700;white-space:nowrap}
+.topbar-button .ui-icon,.optimization-topbar .save-project-button .ui-icon{font-size:17px}
+.optimization-topbar .save-project-button{border-color:#14875d;background:#168c60;color:#fff}
+.optimization-topbar .save-project-button:disabled{border-color:#d8eee4;background:#d8eee4;color:#227752}
+.optimization-overview{display:grid;grid-template-columns:minmax(250px,2.25fr) repeat(4,minmax(92px,.72fr));align-items:center;gap:10px;min-height:94px;padding:14px 18px;border:1px solid #dceee6;border-radius:15px;background:#e8f5ef}
+.overview-project{display:flex;min-width:0;align-items:center;gap:16px;padding-right:15px;border-right:1px solid #b9dacc}
+.overview-project-icon{display:grid;width:53px;height:53px;flex:0 0 53px;place-items:center;border-radius:13px;background:#159565;color:#fff}
+.overview-project-icon .ui-icon{font-size:27px}
+.overview-project-copy{min-width:0}.overview-project-copy h2{margin:0;color:#18271f;font-size:20px;font-weight:800;overflow-wrap:anywhere}.overview-project-copy p{margin:5px 0 0;color:#4e6259;font-size:13px;font-weight:550}.overview-project-copy p span{margin:0 4px;color:#8c9e95}
+.overview-stat{display:grid;grid-template-columns:24px 1fr;grid-template-rows:auto auto;align-items:center;column-gap:8px;min-width:0;padding:5px 4px;color:#18875e}.overview-stat>.ui-icon{grid-row:1/3;font-size:22px}.overview-stat>span{color:#496058;font-size:12px;font-weight:650}.overview-stat>strong{color:#14251d;font-size:21px;font-weight:800;line-height:1.1}
+.result-sheet-tabs{display:flex;gap:8px;padding-top:1px}.result-sheet-tabs button{min-height:39px;padding:0 19px;border:0;border-radius:12px;background:#e8f4ef;color:#293f36;font:750 13px inherit;cursor:pointer}.result-sheet-tabs button.active{background:#168d60;color:#fff;box-shadow:0 3px 8px #168d6033}
+.optimization-workspace{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(265px,.96fr);gap:14px;align-items:stretch}
+.result-layout-card,.cutting-sequence-card{min-width:0;min-height:320px;padding:14px;border:1px solid #e2ebe6;border-radius:16px;background:#fff;box-shadow:0 4px 15px #193a2b0b}
+.result-layout-card{display:flex;align-items:center}.result-layout-card .layout-canvas{width:100%;padding:9px 12px 11px;border:0;background:#fff}.result-layout-card .canvas-width-label{margin:0 28px 8px;color:#18251f;font-size:14px}.result-layout-card .canvas-width-label:before{left:2%;right:2%;background:#4b5c53}.result-layout-card .canvas-body{grid-template-columns:27px minmax(0,1fr);gap:8px}.result-layout-card .canvas-height-label{color:#18251f;font-size:13px}.result-layout-card .board-drawing{aspect-ratio:1.67/1!important;border:2px solid #95683d;box-shadow:0 3px 8px #523b2230}.result-layout-card .placed-piece{padding:3px;background:#d8f4e4;border:1.5px solid #176d45}.result-layout-card .piece-cut-label{color:#14231c}.result-layout-card .piece-cut-label strong{font-size:clamp(10px,1.15vw,15px)}.result-layout-card .piece-cut-label small{font-size:clamp(9px,.95vw,12px)}.result-layout-card .layout-footnote{margin:8px 4px 0;font-size:11px}
+.cutting-sequence-card{padding:14px 15px}.cutting-sequence-card h2{margin:0 0 12px;padding:13px 14px;border-radius:11px;background:#e8f5ef;color:#19392b;font-size:18px;font-weight:800}.cutting-sequence-card ol{display:grid;gap:0;margin:0;padding:0 7px;list-style:none}.cutting-sequence-card li{display:grid;grid-template-columns:34px minmax(0,1fr);min-height:59px;align-items:center;gap:12px;border-bottom:1px solid #e9eeeb}.sequence-number{display:grid;width:29px;height:29px;place-items:center;border-radius:50%;background:#d5f5e4;color:#137647;font-size:15px;font-weight:800}.sequence-copy{color:#202a25;font-size:13px;font-weight:650;line-height:1.45}.sequence-empty{padding:12px;color:#75857c;font-size:13px}
+.results-extra-details{border:1px solid #e1e9e5;border-radius:11px;background:#fff;overflow:hidden}.results-extra-details>summary{padding:11px 14px;color:#355347;font-size:12px;font-weight:750;cursor:pointer}.results-extra-details .results-bottom-grid{grid-template-columns:repeat(2,minmax(0,1fr));padding:0 12px 12px}.extra-plan-actions{display:flex;gap:8px;padding:0 12px 12px}.extra-plan-actions button{display:inline-flex;min-height:35px;align-items:center;gap:7px;padding:0 12px;border:0;border-radius:8px;background:#228b60;color:#fff;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer}.extra-plan-actions .rerun-button{border:1px solid #cbded4!important;background:#fff!important;color:#216447!important}
+@media(max-width:900px){.optimization-overview{grid-template-columns:minmax(220px,2fr) repeat(2,minmax(100px,1fr))}.overview-project{grid-row:span 2}.optimization-workspace{grid-template-columns:minmax(0,1.5fr) minmax(230px,.9fr)}}
+@media(max-width:650px){.results-page{gap:10px;padding:10px}.optimization-topbar{gap:8px;flex-wrap:wrap}.optimization-topbar h1{font-size:18px}.topbar-actions{width:100%;margin:0;gap:6px}.topbar-button,.optimization-topbar .save-project-button{flex:1;min-width:0;padding:0 8px;font-size:11px}.optimization-overview{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:11px}.overview-project{grid-column:1/-1;grid-row:auto;padding:0 0 10px;border-right:0;border-bottom:1px solid #b9dacc}.overview-project-copy h2{font-size:17px}.overview-project-copy p{font-size:11px}.overview-stat{grid-template-columns:21px 1fr}.overview-stat>.ui-icon{font-size:19px}.overview-stat>strong{font-size:18px}.optimization-workspace{grid-template-columns:minmax(0,1fr)}.result-layout-card,.cutting-sequence-card{min-height:0;padding:9px}.result-layout-card .layout-canvas{padding:6px}.cutting-sequence-card h2{font-size:16px}.sequence-copy{font-size:12px}.results-extra-details .results-bottom-grid{grid-template-columns:1fr}}
+@media print{.results-page{display:block;padding:0}.optimization-topbar,.optimization-overview,.result-sheet-tabs,.optimization-workspace,.results-extra-details,.completion-details,.band-details,.unplaced-section{display:none!important}}
+
+
+/* Compact optimization board and cutting sequence */
+.optimization-workspace{grid-template-columns:minmax(0,1.7fr) minmax(245px,.9fr);gap:11px}
+.results-page .result-layout-card,.results-page .cutting-sequence-card{min-height:280px;padding:11px;border-radius:14px}
+.results-page .result-layout-card{align-items:center}
+.results-page .result-layout-card .layout-canvas{width:100%;padding:6px 8px 8px}
+.results-page .result-layout-card .canvas-width-label{width:88%;margin:0 auto 5px;font-size:13px}
+.results-page .result-layout-card .canvas-width-label:before{left:0;right:0}
+.results-page .result-layout-card .canvas-body{grid-template-columns:24px minmax(0,1fr);gap:6px}
+.results-page .result-layout-card .canvas-height-label{font-size:12px}
+.results-page .result-layout-card .board-drawing{width:88%;margin-inline:auto;aspect-ratio:1.67/1!important}
+.results-page .result-layout-card .placed-piece{padding:2px;border-width:1px}
+.results-page .result-layout-card .piece-cut-label strong{font-size:clamp(9px,1vw,13px)}
+.results-page .result-layout-card .piece-cut-label small{font-size:clamp(10px,1vw,13px)}
+.results-page .result-layout-card .layout-footnote{margin:6px 4px 0;font-size:10px}
+.results-page .cutting-sequence-card{padding:11px 12px}
+.results-page .cutting-sequence-card h2{margin-bottom:9px;padding:10px 12px;font-size:16px}
+.results-page .cutting-sequence-card ol{padding-inline:5px}
+.results-page .cutting-sequence-card li{grid-template-columns:29px minmax(0,1fr);min-height:49px;gap:9px}
+.results-page .sequence-number{width:26px;height:26px;font-size:13px}
+.results-page .sequence-copy{font-size:12px;line-height:1.35}
+@media(max-width:650px){.results-page .result-layout-card,.results-page .cutting-sequence-card{min-height:0;padding:9px}.results-page .result-layout-card .board-drawing{width:92%}.results-page .result-layout-card .canvas-width-label{width:92%}}
+
+/* Reduce the two outer optimization panels slightly */
+.results-page .optimization-workspace{width:96%;margin-inline:auto;grid-template-columns:minmax(0,1.65fr) minmax(230px,.85fr);gap:10px}
+.results-page .result-layout-card,.results-page .cutting-sequence-card{min-height:255px;padding:9px}
+.results-page .cutting-sequence-card{padding:9px 10px}
+@media(max-width:650px){.results-page .optimization-workspace{width:100%}.results-page .result-layout-card,.results-page .cutting-sequence-card{min-height:0}}
+
+
+/* Compact the complete optimization results page for desktop viewing */
+@media (min-width: 901px) {
+  .results-page{gap:7px;padding:6px 12px 9px}
+  .results-page .optimization-topbar{min-height:34px;gap:9px}
+  .results-page .optimization-topbar h1{font-size:18px}
+  .results-page .optimization-topbar .back-button{width:34px;height:32px;border-radius:8px}
+  .results-page .topbar-actions{gap:6px}
+  .results-page .topbar-button,.results-page .optimization-topbar .save-project-button{min-height:31px;padding-inline:10px;border-radius:7px;font-size:12px}
+  .results-page .optimization-overview{min-height:68px;padding:8px 12px;gap:7px;border-radius:11px}
+  .results-page .overview-project{gap:10px;padding-right:9px}
+  .results-page .overview-project-icon{width:40px;height:40px;flex-basis:40px;border-radius:10px}
+  .results-page .overview-project-icon .ui-icon{font-size:21px}
+  .results-page .overview-project-copy h2{font-size:17px}
+  .results-page .overview-project-copy p{margin-top:3px;font-size:11px}
+  .results-page .overview-stat{grid-template-columns:19px 1fr;column-gap:5px;padding:3px}
+  .results-page .overview-stat>.ui-icon{font-size:17px}
+  .results-page .overview-stat>span{font-size:10px}
+  .results-page .overview-stat>strong{font-size:17px}
+  .results-page .result-sheet-tabs{gap:6px}
+  .results-page .result-sheet-tabs button{min-height:29px;padding-inline:13px;border-radius:9px;font-size:12px}
+  .results-page .optimization-workspace{width:100%;grid-template-columns:minmax(0,1.7fr) minmax(220px,.9fr);gap:8px}
+  .results-page .result-layout-card,.results-page .cutting-sequence-card{min-height:218px;padding:8px;border-radius:11px}
+  .results-page .result-layout-card .layout-canvas{padding:3px 5px}
+  .results-page .result-layout-card .canvas-width-label{margin-bottom:3px;font-size:11px}
+  .results-page .result-layout-card .canvas-body{grid-template-columns:19px minmax(0,1fr);gap:4px}
+  .results-page .result-layout-card .canvas-height-label{font-size:10px}
+  .results-page .result-layout-card .board-drawing{width:min(100%,330px);max-height:198px;margin-inline:auto;aspect-ratio:1.67/1!important}
+  .results-page .result-layout-card .piece-cut-label strong{font-size:clamp(8px,.8vw,11px)}
+  .results-page .result-layout-card .piece-cut-label small{font-size:clamp(9px,.85vw,11px)}
+  .results-page .result-layout-card .layout-footnote{margin-top:4px;font-size:9px}
+  .results-page .cutting-sequence-card{padding:8px 9px}
+  .results-page .cutting-sequence-card h2{margin-bottom:5px;padding:7px 9px;border-radius:8px;font-size:14px}
+  .results-page .cutting-sequence-card ol{max-height:164px;overflow-y:auto;padding-inline:3px}
+  .results-page .cutting-sequence-card li{grid-template-columns:23px minmax(0,1fr);min-height:34px;gap:7px}
+  .results-page .sequence-number{width:21px;height:21px;font-size:11px}
+  .results-page .sequence-copy{font-size:11px;line-height:1.25}
+  .results-page .results-extra-details,.results-page .completion-details,.results-page .band-details{border-radius:8px}
+  .results-page .results-extra-details>summary,.results-page .completion-details>summary,.results-page .band-details>summary{padding:7px 10px;font-size:12px}
+  .results-page .results-bottom-grid{gap:7px}
+  .results-page .optimization-notes-card,.results-page .sheet-details-card{padding:8px}
+  .results-page .optimization-notes-card h2,.results-page .sheet-details-card h2{margin-bottom:4px;font-size:12px}
+  .results-page .optimization-notes-card p{margin:3px 0;font-size:10px}
+  .results-page .sheet-details-card th,.results-page .sheet-details-card td{padding:4px}
+  .results-page .extra-plan-actions{gap:6px;padding:0 8px 8px}
+  .results-page .extra-plan-actions button{min-height:29px;font-size:11px}
+  .results-page .unplaced-section{margin:0;padding:7px 9px;border-radius:8px}
+  .results-page .unplaced-section .section-heading{margin:0 0 4px}
+  .results-page .unplaced-section .section-heading h2{margin:0;font-size:13px}
+  .results-page .unplaced-section .section-heading p{margin:2px 0;font-size:10px}
+}
+
+
+/* Match the reference optimization-results composition */
+@media (min-width: 901px) {
+  .results-page{gap:8px;padding:8px 14px 10px}
+  .results-page .optimization-topbar{min-height:42px;gap:10px}
+  .results-page .optimization-topbar h1{font-size:21px}
+  .results-page .optimization-topbar .back-button{width:42px;height:39px}
+  .results-page .topbar-actions{gap:8px}
+  .results-page .topbar-button,.results-page .optimization-topbar .save-project-button{min-height:37px;padding-inline:13px;font-size:13px}
+  .results-page .optimization-overview{min-height:86px;padding:11px 16px;gap:9px;border-radius:14px}
+  .results-page .overview-project{gap:14px;padding-right:13px}
+  .results-page .overview-project-icon{width:50px;height:50px;flex-basis:50px}
+  .results-page .overview-project-icon .ui-icon{font-size:26px}
+  .results-page .overview-project-copy h2{font-size:20px}
+  .results-page .overview-project-copy p{margin-top:4px;font-size:13px}
+  .results-page .overview-stat{grid-template-columns:23px 1fr;column-gap:7px;padding:4px}
+  .results-page .overview-stat>.ui-icon{font-size:21px}
+  .results-page .overview-stat>span{font-size:12px}
+  .results-page .overview-stat>strong{font-size:21px}
+  .results-page .result-sheet-tabs{gap:8px}
+  .results-page .result-sheet-tabs button{min-height:38px;padding-inline:18px;font-size:13px}
+  .results-page .optimization-workspace{width:100%;grid-template-columns:minmax(0,1.9fr) minmax(270px,1fr);gap:12px}
+  .results-page .result-layout-card,.results-page .cutting-sequence-card{min-height:315px;padding:12px;border-radius:15px}
+  .results-page .result-layout-card .layout-canvas{padding:7px 10px 9px}
+  .results-page .result-layout-card .canvas-width-label{width:94%;margin:0 auto 6px;font-size:14px}
+  .results-page .result-layout-card .canvas-body{grid-template-columns:23px minmax(0,1fr);gap:7px}
+  .results-page .result-layout-card .canvas-height-label{font-size:12px}
+  .results-page .result-layout-card .board-drawing{width:100%;max-width:none;max-height:none;margin:0;aspect-ratio:1.67/1!important}
+  .results-page .result-layout-card .piece-cut-label strong{font-size:clamp(10px,1vw,14px)}
+  .results-page .result-layout-card .piece-cut-label small{font-size:clamp(10px,.9vw,12px)}
+  .results-page .result-layout-card .layout-footnote{margin-top:6px;font-size:10px}
+  .results-page .cutting-sequence-card{padding:12px 13px}
+  .results-page .cutting-sequence-card h2{margin-bottom:10px;padding:12px 13px;font-size:17px}
+  .results-page .cutting-sequence-card ol{max-height:none;overflow:visible;padding-inline:5px}
+  .results-page .cutting-sequence-card li{grid-template-columns:29px minmax(0,1fr);min-height:55px;gap:10px}
+  .results-page .sequence-number{width:27px;height:27px;font-size:14px}
+  .results-page .sequence-copy{font-size:13px;line-height:1.35}
+  .results-page .results-extra-details>summary,.results-page .completion-details>summary,.results-page .band-details>summary{padding:7px 10px;font-size:12px}
+}
+
+
+/* Slightly reduce the board preview panel to a more balanced size */
+@media (min-width: 901px) {
+  .results-page .optimization-workspace{width:98%;margin-inline:auto;grid-template-columns:minmax(0,1.8fr) minmax(270px,1fr);gap:11px}
+  .results-page .result-layout-card{min-height:295px;padding:10px}
+  .results-page .result-layout-card .layout-canvas{padding:6px 8px 8px}
+  .results-page .result-layout-card .board-drawing{width:90%;max-width:510px;margin-inline:auto}
+  .results-page .result-layout-card .canvas-width-label{width:90%}
+}
+
+
+/* One more small reduction to the board preview card */
+@media (min-width: 901px) {
+  .results-page .optimization-workspace{width:96%}
+  .results-page .result-layout-card{min-height:280px;padding:9px}
+  .results-page .result-layout-card .board-drawing{width:86%;max-width:480px}
+  .results-page .result-layout-card .canvas-width-label{width:86%}
+}
+
+
+/* Fine-tune the board preview card down one more step */
+@media (min-width: 901px) {
+  .results-page .optimization-workspace{width:94%}
+  .results-page .result-layout-card{min-height:265px;padding:8px}
+  .results-page .result-layout-card .board-drawing{width:82%;max-width:450px}
+  .results-page .result-layout-card .canvas-width-label{width:82%}
+}
+
+
+/* Fill the board card more naturally and remove secondary summary rows */
+.results-page .result-layout-card .board-drawing{width:96%;max-width:none;margin-inline:auto}
+.results-page .result-layout-card .canvas-width-label{width:96%}
+.results-page .results-extra-details,.results-page .band-details{display:none!important}
+
+
+/* Scale the board card and its drawing together as one proportional unit */
+@media (min-width: 901px) {
+  .results-page .result-layout-card{transform:scale(.92);transform-origin:center center}
+}
+
+
+/* Keep the cutting sequence panel scaled to match the sheet panel */
+@media (min-width: 901px) {
+  .results-page .cutting-sequence-card{transform:scale(.92);transform-origin:center center}
+}
+
+
+/* Tighten the summary and lift the sheet tabs and result panels upward */
+@media (min-width: 901px) {
+  .results-page{gap:6px;padding-top:6px}
+  .results-page .optimization-overview{min-height:68px;padding:7px 12px;gap:7px;border-radius:11px}
+  .results-page .overview-project{gap:10px;padding-right:9px}
+  .results-page .overview-project-icon{width:42px;height:42px;flex-basis:42px;border-radius:10px}
+  .results-page .overview-project-icon .ui-icon{font-size:22px}
+  .results-page .overview-project-copy h2{font-size:18px}
+  .results-page .overview-project-copy p{margin-top:3px;font-size:12px}
+  .results-page .overview-stat{grid-template-columns:20px 1fr;column-gap:6px;padding:3px}
+  .results-page .overview-stat>.ui-icon{font-size:18px}
+  .results-page .overview-stat>span{font-size:11px}
+  .results-page .overview-stat>strong{font-size:19px}
+  .results-page .result-sheet-tabs{gap:6px;padding-top:0}
+  .results-page .result-sheet-tabs button{min-height:33px;padding-inline:15px}
+  .results-page .optimization-workspace{margin-top:0}
+  .results-page .result-layout-card,.results-page .cutting-sequence-card{min-height:285px}
+  .results-page .result-layout-card,.results-page .cutting-sequence-card{transform:none}
+  .results-page .result-layout-card .board-drawing{width:86%;max-width:420px;max-height:250px;margin-inline:auto}
+  .results-page .result-layout-card .canvas-width-label{width:86%}
+}
+
+
+/* Let the board drawing fill the available width inside its card */
+@media (min-width: 901px) {
+  .results-page .result-layout-card .board-drawing{width:100%;max-width:none;max-height:none}
+  .results-page .result-layout-card .canvas-width-label{width:100%}
+}
+
+
+/* Shrink both result cards together; let the board drawing follow its card */
+@media (min-width: 901px) {
+  .results-page .optimization-workspace{width:86%;margin-inline:auto;grid-template-columns:minmax(0,1.8fr) minmax(250px,1fr);gap:10px;align-items:stretch}
+  .results-page .result-layout-card,.results-page .cutting-sequence-card{min-height:0;transform:none}
+  .results-page .result-layout-card .board-drawing{width:100%;max-width:none;max-height:none;margin-inline:0}
+  .results-page .result-layout-card .canvas-width-label{width:100%}
+}
+
+
+/* Narrow the result cards further and align them with the sheet tabs */
+@media (min-width: 901px) {
+  .results-page .optimization-workspace{width:80%;margin-left:0;margin-right:auto}
+}
+
+
+/* Center the sheet workspace and align its tabs directly above */
+@media (min-width: 901px) {
+  .results-page .optimization-workspace{width:86%;margin-inline:auto}
+  .results-page .result-sheet-tabs{width:86%;margin-inline:auto;align-self:stretch;justify-content:flex-start}
+  .results-page .cutting-sequence-card{transform:scale(.96);transform-origin:center center}
+}
+
+
+/* Narrow the cutting sequence card while preserving its current height */
+@media (min-width: 901px) {
+  .results-page .cutting-sequence-card{width:92%;justify-self:center;transform:scaleY(.96);transform-origin:center center}
+}
+
+
+/* Narrow the cutting sheet card, keeping its drawing fitted to the card */
+@media (min-width: 901px) {
+  .results-page .cutting-sequence-card{width:auto;justify-self:stretch;transform:scale(.96);transform-origin:center center}
+  .results-page .result-layout-card{width:92%;justify-self:center}
+  .results-page .result-layout-card .board-drawing{width:100%;max-width:none;max-height:none}
+}
+
+
+/* Lengthen the cutting sheet card horizontally only */
+@media (min-width: 901px) {
+  .results-page .result-layout-card{width:97%}
+}
+
+
+/* Slightly shorten the cutting sheet card without changing its width */
+@media (min-width: 901px) {
+  .results-page .result-layout-card{transform:scaleY(.96);transform-origin:center center}
+}
+
+
+/* Shorten the cutting sheet card a little further vertically */
+@media (min-width: 901px) {
+  .results-page .result-layout-card{transform:scaleY(.92);transform-origin:center center}
+}
+
+
+/* Match the sequence panel's height to the cutting sheet panel */
+@media (min-width: 901px) {
+  .results-page .cutting-sequence-card{min-height:0;align-self:stretch;transform:scaleY(.92);transform-origin:center center}
+}
+
+
+.sequence-copy small{display:block;margin-top:3px;color:#16865b;font-size:10px;font-weight:700}
+
+.results-page .sequence-copy strong,.results-page .sequence-copy>span{display:block}
+.results-page .sequence-copy strong{margin-bottom:2px;color:#19392b;font-weight:800}
+.results-page .sequence-copy small{display:block;margin-top:2px;color:#66796f;font-size:10px;font-weight:600}
+@media (min-width: 901px) {
+  .results-page .cutting-sequence-card ol{max-height:205px;overflow-y:auto;padding-right:4px}
+  .results-page .cutting-sequence-card li{min-height:48px;grid-template-columns:25px minmax(0,1fr);gap:8px}
+  .results-page .sequence-copy{font-size:11px;line-height:1.3}
+}
+
+/* Keep the drawn board proportional to its actual dimensions. */
+.results-page .result-layout-card .board-drawing{aspect-ratio:var(--board-ratio)!important}
+.results-page .result-layout-card .placed-piece{container-type:size}
+@container (max-width: 76px), (max-height: 34px) {
+  .results-page .result-layout-card .piece-cut-label .piece-dimension-horizontal{font-size:10px!important}
+  .results-page .result-layout-card .piece-cut-label .piece-dimension-vertical{font-size:10px!important;left:10px}
+  .results-page .result-layout-card .piece-cut-label small{font-size:9px!important}
+}
+@container (max-width: 30px), (max-height: 17px) {
+  .results-page .result-layout-card .piece-cut-label .piece-dimension-horizontal{top:0;font-size:7px!important}
+  .results-page .result-layout-card .piece-cut-label .piece-dimension-vertical{left:7px;font-size:7px!important}
+  .results-page .result-layout-card .piece-cut-label small{right:1px;bottom:0;font-size:8px!important}
+}
+.unplaced-inline-warning{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 11px;border:1px solid #f0c56b;border-radius:9px;background:#fff8e6;color:#684b12;font-size:12px}
+.unplaced-inline-warning strong{font-weight:800}
+.unplaced-inline-warning a{margin-left:auto;color:#075fc8;font-weight:750;text-decoration:underline}

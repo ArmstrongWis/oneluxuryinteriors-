@@ -1,0 +1,23 @@
+:host { display: block; }
+.team-page { display: grid; gap: 18px; padding: 22px; color: #17294a; }
+.team-heading h1 { margin: 2px 0 6px; font-size: 28px; }
+.team-heading p { margin: 0; color: #64748b; }
+.team-heading .eyebrow { color: #0876ed; font-size: 12px; font-weight: 800; letter-spacing: .12em; }
+.team-card { padding: 20px; border: 1px solid #dce5f0; border-radius: 14px; background: #fff; box-shadow: 0 5px 18px #1633540a; }
+.team-card h2 { margin: 0 0 6px; font-size: 19px; }
+.team-card p { margin: 0 0 16px; color: #64748b; font-size: 14px; }
+form { display: grid; grid-template-columns: repeat(2, minmax(180px, 1fr)); gap: 14px; align-items: end; }
+label { display: grid; gap: 6px; color: #34465e; font-size: 14px; font-weight: 700; }
+input, select { min-width: 0; padding: 10px 11px; border: 1px solid #cbd6e5; border-radius: 8px; color: #17294a; background: #fff; font: inherit; font-weight: 500; }
+form button, .deactivate { min-height: 40px; padding: 9px 15px; border: 0; border-radius: 8px; color: #fff; background: #0876ed; font: inherit; font-weight: 700; cursor: pointer; }
+button:disabled { opacity: .55; cursor: not-allowed; }
+.team-message { padding: 12px 15px; border: 1px solid #b8d5f7; border-radius: 9px; color: #174474; background: #edf6ff; }
+.member-table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { padding: 11px 10px; border-bottom: 1px solid #e5ebf3; text-align: left; }
+th { color: #34465e; background: #f5f8fc; }
+td select { min-width: 125px; padding: 7px; }
+.uid-cell { max-width: 190px; overflow-wrap: anywhere; color: #64748b; font-family: monospace; font-size: 12px; }
+.deactivate { min-height: 34px; padding: 7px 10px; background: #c73535; font-size: 12px; }
+.empty-row { padding: 22px; color: #64748b; text-align: center; }
+@media (max-width: 700px) { .team-page { padding: 14px; } form { grid-template-columns: 1fr; } .team-card { padding: 15px; } }

@@ -1,0 +1,63 @@
+<section class="sales-page">
+  <header class="sales-header">
+    <div class="sales-heading">
+      <span class="sales-title-icon"><span class="ui-icon material-symbols-rounded" aria-hidden="true">point_of_sale</span></span>
+      <div><h1>Sales</h1><p>Sell boards or edge band directly and keep stock records up to date.</p></div>
+    </div>
+  </header>
+
+  <section class="sales-metrics" aria-label="Sales summary">
+    <article class="sales-metric revenue-metric"><span class="ui-icon material-symbols-rounded" aria-hidden="true">payments</span><div><small>Recorded Sales</small><strong>GHS {{ totalRevenue | number:'1.2-2' }}</strong></div></article>
+    <article class="sales-metric board-metric"><span class="ui-icon material-symbols-rounded" aria-hidden="true">layers</span><div><small>Board Sale Transactions</small><strong>{{ boardSaleTransactions | number }}</strong><small class="metric-detail">{{ totalBoardsSold | number }} boards sold</small></div></article>
+    <article class="sales-metric edge-metric"><span class="ui-icon material-symbols-rounded" aria-hidden="true">measuring_tape</span><div><small>Edge Band Sale Transactions</small><strong>{{ edgeBandSaleTransactions | number }}</strong><small class="metric-detail">{{ totalEdgeBandSold | number:'1.0-2' }} metres sold</small></div></article>
+  </section>
+
+  <div class="sales-content">
+    <section class="sale-form-card">
+      <div class="card-heading"><span class="ui-icon material-symbols-rounded" aria-hidden="true">add_shopping_cart</span><div><h2>Record a Sale</h2><p>Stock is deducted when the sale is saved.</p></div></div>
+
+      <div class="sale-type-picker" role="group" aria-label="Choose what the customer is buying">
+        <button type="button" [class.selected]="itemType === 'board'" [attr.aria-pressed]="itemType === 'board'" (click)="changeType('board')"><span class="ui-icon material-symbols-rounded" aria-hidden="true">layers</span> Board</button>
+        <button type="button" [class.selected]="itemType === 'edgeBand'" [attr.aria-pressed]="itemType === 'edgeBand'" (click)="changeType('edgeBand')"><span class="ui-icon material-symbols-rounded" aria-hidden="true">measuring_tape</span> Edge Band</button>
+      </div>
+
+      @if (itemType === 'board') {
+        <label class="field-label" for="sale-board">Board</label>
+        <select id="sale-board" class="sale-input" [ngModel]="selectedItemId" (ngModelChange)="selectItem($event)">
+          <option [ngValue]="null">{{ availableItems.length ? 'Choose a board' : 'No boards in stock' }}</option>
+          @for (board of boards; track board.id) { @if (board.quantity > 0) { <option [ngValue]="board.id">{{ board.boardCode || board.material }} · {{ board.thickness }} mm · {{ board.length }} × {{ board.width }} mm · {{ board.quantity }} in stock</option> } }
+        </select>
+        @if (selectedBoard; as board) { <div class="stock-hint"><span class="ui-icon material-symbols-rounded" aria-hidden="true">inventory_2</span>Available: <strong>{{ board.quantity }} boards</strong></div> }
+      } @else {
+        <label class="field-label" for="sale-edgeband">Edge Band</label>
+        <select id="sale-edgeband" class="sale-input" [ngModel]="selectedItemId" (ngModelChange)="selectItem($event)">
+          <option [ngValue]="null">{{ availableItems.length ? 'Choose an edge band' : 'No edge band in stock' }}</option>
+          @for (edge of edgeBands; track edge.id) { @if (edge.length > 0) { <option [ngValue]="edge.id">{{ edge.edgeBandCode || edge.type }} · {{ edge.colour }} · {{ edge.thickness }} mm · {{ edge.length | number:'1.0-2' }} m in stock</option> } }
+        </select>
+        @if (selectedEdgeBand; as edge) { <div class="stock-hint"><span class="ui-icon material-symbols-rounded" aria-hidden="true">inventory_2</span>Available: <strong>{{ edge.length | number:'1.0-2' }} metres</strong></div> }
+      }
+
+      <div class="sale-fields">
+        <label><span class="field-label">{{ itemType === 'board' ? 'Number of boards' : 'Length sold (m)' }}</span><input class="sale-input" type="number" [(ngModel)]="quantity" min="0.01" [max]="maxQuantity" [step]="itemType === 'board' ? 1 : 0.1" [disabled]="selectedItemId === null"></label>
+        <label><span class="field-label">{{ itemType === 'board' ? 'Sale price per board (GHS)' : 'Sale price per metre (GHS)' }}</span><input class="sale-input" type="number" [(ngModel)]="unitPrice" min="0.01" step="0.01" placeholder="Enter sale price"></label>
+      </div>
+      <label class="field-label" for="sale-customer">Customer name <span>(optional)</span></label>
+      <input id="sale-customer" class="sale-input" type="text" [(ngModel)]="customerName" maxlength="100" placeholder="Walk-in customer">
+
+      <div class="sale-total"><span>Sale total</span><strong>GHS {{ totalAmount | number:'1.2-2' }}</strong></div>
+      @if (message) { <p class="sale-message" [class.success]="messageType === 'success'" [class.error]="messageType === 'error'" role="status">{{ message }}</p> }
+      <button class="record-sale-button" type="button" (click)="recordSale()" [disabled]="isSaving || selectedItemId === null"><span class="ui-icon material-symbols-rounded" aria-hidden="true">point_of_sale</span>{{ isSaving ? 'Saving sale…' : 'Record Sale & Deduct Stock' }}</button>
+    </section>
+
+    <section class="sales-history-card">
+      <div class="card-heading history-heading"><span class="ui-icon material-symbols-rounded" aria-hidden="true">receipt_long</span><div><h2>Recent Direct Sales</h2><p>Sales are also included in Stock History.</p></div></div>
+      @if (displaySales.length) {
+        <div class="sales-table-wrap"><table class="sales-table"><thead><tr><th>Date</th><th>Item</th><th>Customer</th><th>Qty</th><th>Total</th></tr></thead><tbody>
+          @for (sale of displaySales; track sale.id) { <tr><td>{{ sale.date | appDate:true }}</td><td><strong>{{ getMaterialLabel(sale) }}</strong><small>{{ sale.reference }}</small></td><td>{{ getCustomerName(sale) }}</td><td>{{ sale.unit === 'boards' ? (sale.quantity | number) + ' boards' : ((-sale.quantity | number:'1.0-2') + ' m') }}</td><td class="sale-amount">GHS {{ getSaleAmount(sale) | number:'1.2-2' }}</td></tr> }
+        </tbody></table></div>
+      } @else {
+        <div class="sales-empty"><span class="ui-icon material-symbols-rounded" aria-hidden="true">receipt_long</span><strong>No direct sales recorded yet</strong><small>Once you record a sale, it will appear here.</small></div>
+      }
+    </section>
+  </div>
+</section>

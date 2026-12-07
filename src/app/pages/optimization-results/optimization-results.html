@@ -1,0 +1,331 @@
+<div class="results-page" *ngIf="projectData as data">
+  <header class="optimization-topbar">
+    <button type="button" class="back-button" aria-label="Back to new cutting project" title="Back to New Cutting Project" (click)="backToNewProject()"><span class="ui-icon material-symbols-rounded" aria-hidden="true">arrow_back</span></button>
+    <h1>Optimization Results</h1>
+    <div class="topbar-actions">
+      <button type="button" class="topbar-button" (click)="printPlan()"><span class="ui-icon material-symbols-rounded" aria-hidden="true">print</span> Print</button>
+      <button type="button" class="topbar-button" (click)="exportPdf()"><span class="ui-icon material-symbols-rounded" aria-hidden="true">download</span> Export PDF</button>
+      <button type="button" class="save-project-button" (click)="saveProject()" [disabled]="isSaved"><span class="ui-icon material-symbols-rounded" aria-hidden="true">check_circle</span> {{ isSaved ? 'Project Saved' : 'Save Project' }}</button>
+    </div>
+  </header>
+  <p class="save-message" *ngIf="saveMessage">{{ saveMessage }}</p>
+
+  <section class="optimization-overview" aria-label="Project and optimization summary">
+    <div class="overview-project">
+      <span class="overview-project-icon"><span class="ui-icon material-symbols-rounded" aria-hidden="true">description</span></span>
+      <div class="overview-project-copy"><h2>{{ data.projectName }}</h2><p>{{ data.boardMaterial }} <span>&bull;</span> {{ data.boardThickness }} {{ data.measurementUnit }} <span>&bull;</span> {{ data.boardLength }} &times; {{ data.boardWidth }} {{ data.measurementUnit }}</p></div>
+    </div>
+    <div class="overview-stat"><span class="ui-icon material-symbols-rounded" aria-hidden="true">layers</span><span>Sheets</span><strong>{{ data.optimizationResult.sheets.length }}</strong></div>
+    <div class="overview-stat"><span class="ui-icon material-symbols-rounded" aria-hidden="true">grid_view</span><span>{{ data.optimizationResult.placedPieces < data.optimizationResult.totalPieces ? 'Placed / entered' : 'Parts' }}</span><strong>{{ data.optimizationResult.placedPieces < data.optimizationResult.totalPieces ? data.optimizationResult.placedPieces + ' / ' + data.optimizationResult.totalPieces : data.optimizationResult.totalPieces }}</strong></div>
+    <div class="overview-stat"><span class="ui-icon material-symbols-rounded" aria-hidden="true">refresh</span><span>Usage</span><strong>{{ overallUtilization | number:'1.1-1' }}%</strong></div>
+    <div class="overview-stat"><span class="ui-icon material-symbols-rounded" aria-hidden="true">star</span><span>Waste</span><strong>{{ 100 - overallUtilization | number:'1.1-1' }}%</strong></div>
+  </section>
+
+  <nav class="result-sheet-tabs" *ngIf="data.optimizationResult.sheets.length > 0" aria-label="Optimized sheets">
+    <button type="button" *ngFor="let item of data.optimizationResult.sheets; let i = index" [class.active]="selectedSheetIndex === i" (click)="selectSheet(i)">Sheet {{ item.number }}</button>
+  </nav>
+
+  <div class="unplaced-inline-warning" *ngIf="unplacedPieceCount > 0" role="alert">
+    <strong>{{ unplacedPieceCount }} part{{ unplacedPieceCount === 1 ? '' : 's' }} could not be placed.</strong>
+    <span>They are not shown on the sheet drawings.</span>
+    <a href="#unplaced-parts">View unplaced parts</a>
+  </div>
+
+  <section class="optimization-workspace">
+    <div class="result-layout-card">
+      <div class="layout-canvas" *ngIf="currentSheet as sheet; else emptyOptimization">
+        <div class="layout-edit-toolbar" *ngIf="sheet.placements.length">
+          <div class="layout-edit-copy">
+            <strong>{{ isLayoutEditing ? 'Manual layout editor' : 'Want to adjust this sheet?' }}</strong>
+            <span *ngIf="layoutEditMessage" role="status">{{ layoutEditMessage }}</span>
+          </div>
+          <div class="layout-edit-actions">
+            <button type="button" *ngIf="isLayoutEditing" (click)="undoLayoutMove()" [disabled]="!canUndoLayoutMove">Undo</button>
+            <button type="button" *ngIf="isLayoutEditing" (click)="resetLayout()">Reset sheet</button>
+            <button type="button" class="layout-edit-primary" (click)="toggleLayoutEditing()">{{ isLayoutEditing ? 'Done' : 'Edit layout' }}</button>
+          </div>
+        </div>
+        <div class="canvas-width-label">{{ data.boardLength }} {{ data.measurementUnit }}</div>
+        <div class="canvas-body">
+          <div class="canvas-height-label">{{ data.boardWidth }} {{ data.measurementUnit }}</div>
+          <div class="board-drawing" [style.--board-ratio]="data.boardLength / data.boardWidth" [style.aspect-ratio]="data.boardLength + ' / ' + data.boardWidth" [style.transform]="'scale(' + (zoomLevel / 100) + ')'">
+            <div class="board-inner">
+              <div class="placed-piece" *ngFor="let placement of sheet.placements; let placementIndex = index"
+                [style.left.%]="(placement.x / data.boardLength) * 100"
+                [style.top.%]="(placement.y / data.boardWidth) * 100"
+                [style.width.%]="(placement.length / data.boardLength) * 100"
+                [style.height.%]="(placement.width / data.boardWidth) * 100"
+                [attr.title]="'Part ' + placement.pieceId + ': ' + placement.length + ' × ' + placement.width + ' ' + data.measurementUnit + (placement.rotated ? ' (rotated 90°)' : '')"
+                [class.draggable-piece]="isLayoutEditing"
+                (pointerdown)="beginPieceDrag($event, placementIndex)"
+                (pointermove)="movePieceDrag($event)"
+                (pointerup)="endPieceDrag()"
+                (pointercancel)="endPieceDrag()">
+                <i class="band-edge top-band" *ngIf="getPlacementBandEdges(placement).top"></i><i class="band-edge right-band" *ngIf="getPlacementBandEdges(placement).right"></i><i class="band-edge bottom-band" *ngIf="getPlacementBandEdges(placement).bottom"></i><i class="band-edge left-band" *ngIf="getPlacementBandEdges(placement).left"></i>
+                <span class="piece-cut-label"><strong class="piece-dimension-horizontal">{{ getHorizontalPieceDimension(placement) }}</strong><strong class="piece-dimension-vertical">{{ getVerticalPieceDimension(placement) }}</strong><small>#{{ placement.pieceId }}</small></span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="layout-footnote"><span>Sheet {{ sheet.number }} &bull; {{ sheet.placements.length }} parts</span><strong>Off-Cut {{ 100 - getSheetUtilization(sheet) | number:'1.1-1' }}%</strong></div>
+      </div>
+      <ng-template #emptyOptimization><div class="empty-layout">No board layouts could be generated.</div></ng-template>
+    </div>
+
+    <aside class="cutting-sequence-card">
+      <h2>Cutting Sequence</h2>
+      <ol *ngIf="currentSheetSequence.length; else emptySequence">
+        <li *ngFor="let cut of currentSheetSequence"><span class="sequence-number">{{ cut.number }}</span><span class="sequence-copy"><strong>{{ cut.direction === 'vertical' ? 'Vertical cut' : 'Horizontal cut' }}</strong><span>At {{ (cut.direction === 'vertical' ? cut.x1 : cut.y1) | number:'1.0-1' }} {{ data.measurementUnit }} from the {{ cut.direction === 'vertical' ? 'left' : 'top' }} edge</span><small>{{ cut.description }}</small></span></li>
+      </ol>
+      <ng-template #emptySequence><p class="sequence-empty">No cuts on this sheet.</p></ng-template>
+    </aside>
+  </section>
+
+    <section class="print-sheet-pack" [class.print-single-sheet]="data.optimizationResult.sheets.length === 1" [class.print-compact-sheets]="data.optimizationResult.sheets.length > 2" aria-label="All optimized cutting sheets">
+    <header class="print-pack-header">
+      <h1>Cutting Plan: {{ data.projectName }}</h1>
+      <p>{{ data.boardMaterial }} Â· {{ data.boardThickness }} {{ data.measurementUnit }} Â· Board {{ data.boardLength }} Ã— {{ data.boardWidth }} {{ data.measurementUnit }}</p>
+      <p>{{ data.optimizationResult.sheets.length }} sheets Â· {{ data.optimizationResult.totalPieces }} pieces</p>
+      <p class="print-unplaced-warning" *ngIf="data.optimizationResult.unplacedPieces.length">WARNING: {{ data.optimizationResult.unplacedPieces.length }} piece(s) were not placed and are not included in these sheet layouts.</p>
+    </header>
+    <article class="print-sheet-page" *ngFor="let sheet of data.optimizationResult.sheets">
+      <header><h2>Sheet {{ sheet.number }} of {{ data.optimizationResult.sheets.length }}</h2><span>{{ sheet.placements.length }} parts Â· {{ getSheetUtilization(sheet) | number:'1.1-1' }}% used</span></header>
+      <div class="print-board-dimensions">{{ data.boardLength }} {{ data.measurementUnit }}</div>
+      <div class="print-board-row">
+        <div class="print-board-height">{{ data.boardWidth }} {{ data.measurementUnit }}</div>
+        <div class="print-board" [style.aspect-ratio]="data.boardLength + ' / ' + data.boardWidth">
+          <div class="print-piece" *ngFor="let placement of sheet.placements"
+            [style.left.%]="(placement.x / data.boardLength) * 100"
+            [style.top.%]="(placement.y / data.boardWidth) * 100"
+            [style.width.%]="(placement.length / data.boardLength) * 100"
+            [style.height.%]="(placement.width / data.boardWidth) * 100">
+            <i class="band-edge top-band" *ngIf="getPlacementBandEdges(placement).top"></i><i class="band-edge right-band" *ngIf="getPlacementBandEdges(placement).right"></i><i class="band-edge bottom-band" *ngIf="getPlacementBandEdges(placement).bottom"></i><i class="band-edge left-band" *ngIf="getPlacementBandEdges(placement).left"></i>
+            <span class="print-piece-label"><strong class="piece-dimension-horizontal">{{ getHorizontalPieceDimension(placement) }}</strong><strong class="piece-dimension-vertical">{{ getVerticalPieceDimension(placement) }}</strong><small>Part #{{ placement.pieceId }}</small></span>
+          </div>
+        </div>
+      </div>
+      <footer>Off-cut: {{ 100 - getSheetUtilization(sheet) | number:'1.1-1' }}%</footer>
+    </article>
+  </section>
+
+  <details class="results-extra-details"><summary>Sheet performance details and more actions</summary>
+  <section class="results-bottom-grid">
+    <article class="optimization-notes-card"><h2><span class="ui-icon material-symbols-rounded" aria-hidden="true">bar_chart</span> Optimization Results</h2>
+      <p><span><span class="ui-icon material-symbols-rounded" aria-hidden="true">check_circle</span></span>Optimal layout found successfully.</p>
+      <p><span><span class="ui-icon material-symbols-rounded" aria-hidden="true">check_circle</span></span>{{ overallUtilization | number:'1.1-1' }}% material usage</p>
+      <p><span><span class="ui-icon material-symbols-rounded" aria-hidden="true">check_circle</span></span>Minimum waste, maximum efficiency</p>
+    </article>
+    <article class="sheet-details-card"><h2>â˜· Sheet Details</h2>
+      <div class="sheet-table-wrap"><table><thead><tr><th>Sheet #</th><th>Usage</th><th>Off-Cut</th><th>Status</th></tr></thead><tbody>
+        <tr *ngFor="let sheet of data.optimizationResult.sheets"><td>{{ sheet.number }}</td><td>{{ getSheetUtilization(sheet) | number:'1.1-1' }}%</td><td>{{ 100 - getSheetUtilization(sheet) | number:'1.1-1' }}%</td><td><span class="optimal-status">âœ“ Optimal</span></td></tr>
+      </tbody></table></div>
+    </article>
+  </section>
+    <div class="extra-plan-actions"><button type="button" class="export-excel-button" (click)="exportExcel()"><span class="ui-icon material-symbols-rounded" aria-hidden="true">download</span> Export Excel</button><button type="button" class="rerun-button" (click)="rerunOptimization()"><span class="ui-icon material-symbols-rounded" aria-hidden="true">refresh</span> Re-run Optimization</button></div>
+  </details>
+
+  @if (access.canManageInventory()) { <details class="completion-details" open><summary>Project Completion - Choose a supply option</summary>  <!-- PROJECT COMPLETION -->
+  <section class="project-completion-panel">
+
+    <div class="section-heading">
+      <div>
+        <span class="section-eyebrow">WORKSHOP MATERIALS</span>
+        <h2>Project Completion</h2>
+        <p>Choose what the customer supplies and what the workshop deducts.</p>
+      </div>
+    </div>
+
+    <div class="completion-reference">
+      <span>Project Reference</span>
+      <strong>{{ projectReference }}</strong>
+    </div>
+<div class="supply-options supply-presets" role="group" aria-label="Choose the materials supplied by the customer">
+      <button type="button" class="supply-option" [class.selected]="materialSupplyOption === 'customer-both'" [attr.aria-pressed]="materialSupplyOption === 'customer-both'" (click)="setSupplyPreset('customer-both')" [disabled]="isCompleted"><span class="option-content"><strong>Customer brings own board and edge band</strong><small>No inventory deduction</small></span></button>
+      <button type="button" class="supply-option" [class.selected]="materialSupplyOption === 'customer-board'" [attr.aria-pressed]="materialSupplyOption === 'customer-board'" (click)="setSupplyPreset('customer-board')" [disabled]="isCompleted"><span class="option-content"><strong>Customer brings own board only</strong><small>Workshop supplies the required edge band</small></span></button>
+      <button type="button" class="supply-option" [class.selected]="materialSupplyOption === 'customer-edge-band'" [attr.aria-pressed]="materialSupplyOption === 'customer-edge-band'" (click)="setSupplyPreset('customer-edge-band')" [disabled]="isCompleted"><span class="option-content"><strong>Customer brings own edge band only</strong><small>Workshop supplies the required boards</small></span></button>
+      <button type="button" class="supply-option" [class.selected]="materialSupplyOption === 'workshop-both'" [attr.aria-pressed]="materialSupplyOption === 'workshop-both'" (click)="setSupplyPreset('workshop-both')" [disabled]="isCompleted"><span class="option-content"><strong>Customer brings neither material</strong><small>Workshop supplies both materials</small></span></button>
+    </div>
+    <p class="project-sales-note">Workshop-supplied boards and edge band are recorded on Sales at their inventory unit cost.</p>
+
+    <!-- EDGE BAND STOCK SELECTION -->
+    @if (edgeBandSuppliedByWorkshop && hasEdgeBanding()) {
+
+      <div class="edge-band-selection">
+
+        <h3>Select Edge Band Stock</h3>
+
+        <p>
+          Select the exact type and colour of edge band being supplied to this project.
+        </p>
+
+        <div class="form-group">
+          <label for="edgeBandStock">Available Edge Band Stock</label>
+
+          <select
+            id="edgeBandStock"
+            name="edgeBandStock"
+            [(ngModel)]="selectedEdgeBandStockId"
+            [disabled]="isCompleted">
+
+            <option [ngValue]="null">
+              Select edge band stock
+            </option>
+
+            @for (edgeBand of availableEdgeBands; track edgeBand.id) {
+              <option [ngValue]="edgeBand.id">
+                {{ edgeBand.edgeBandCode || 'No code' }} - {{ edgeBand.type }} -
+                {{ edgeBand.colour }}
+                @if (edgeBand.colourCode) {
+                  ({{ edgeBand.colourCode }})
+                }
+                - {{ edgeBand.thickness }} mm
+                - {{ edgeBand.length | number:'1.2-2' }} m available
+              </option>
+            }
+
+          </select>
+        </div>
+
+        @if (selectedEdgeBandStock && selectedEdgeBandStock.length < workshopEdgeBandLength) {
+          <p class="supply-shortage-message">Selected code {{ selectedEdgeBandStock.edgeBandCode || selectedEdgeBandStock.type }} is short by {{ (workshopEdgeBandLength - selectedEdgeBandStock.length) | number:'1.2-2' }} m.</p>
+        }
+
+        @if (availableEdgeBands.length === 0) {
+          <p class="completion-error">
+            No edge band stock has been registered.
+          </p>
+        }
+
+      </div>
+
+    }
+
+
+    <!-- COMPLETION MESSAGES -->
+    @if (completionError) {
+      <div class="completion-error">
+        {{ completionError }}
+      </div>
+    }
+
+    @if (completionMessage) {
+      <div class="completion-success">
+        {{ completionMessage }}
+      </div>
+    }
+
+
+    <!-- COMPLETE BUTTON -->
+    <div class="completion-actions">
+
+      <button
+        type="button"
+        class="complete-project-button"
+        (click)="completeProject()"
+        [disabled]="isCompleted || data.optimizationResult.unplacedPieces.length > 0">
+
+        {{ isCompleted ? 'âœ“ Project Completed' : 'Complete Project' }}
+
+      </button>
+
+      @if (data.optimizationResult.unplacedPieces.length > 0) {
+        <small>
+          Resolve all unplaced parts before completing this project.
+        </small>
+      } @else {
+        <small>
+          Stock will only be deducted after you confirm project completion.
+        </small>
+      }
+
+    </div>
+
+  </section>
+
+
+  </details> }
+  <details class="band-details"><summary>Edge Banding Summary</summary>  <!-- EDGE BAND SUMMARY -->
+  <section class="edge-band-summary" *ngIf="hasEdgeBanding()">
+
+    <div class="section-heading">
+      <div>
+        <h2>Edge Banding Summary</h2>
+        <p>Required edge band for this project.</p>
+      </div>
+    </div>
+
+    <div class="edge-band-table">
+
+      <div class="edge-band-column">
+        <span>L1</span>
+        <strong>{{ getBandLengthMetres('L1') | number:'1.2-2' }} m</strong>
+      </div>
+
+      <div class="edge-band-column">
+        <span>L2</span>
+        <strong>{{ getBandLengthMetres('L2') | number:'1.2-2' }} m</strong>
+      </div>
+
+      <div class="edge-band-column">
+        <span>W1</span>
+        <strong>{{ getBandLengthMetres('W1') | number:'1.2-2' }} m</strong>
+      </div>
+
+      <div class="edge-band-column">
+        <span>W2</span>
+        <strong>{{ getBandLengthMetres('W2') | number:'1.2-2' }} m</strong>
+      </div>
+
+      <div class="edge-band-column edge-band-total">
+        <span>TOTAL</span>
+        <strong>{{ getTotalBandLengthMetres() | number:'1.2-2' }} m</strong>
+      </div>
+
+    </div>
+
+  </section>
+
+
+  </details>  <!-- UNPLACED PARTS -->
+  <section
+    class="unplaced-section"
+    id="unplaced-parts"
+    *ngIf="data.optimizationResult.unplacedPieces.length > 0">
+
+    <div class="section-heading">
+
+      <div>
+        <span class="section-eyebrow">ATTENTION REQUIRED</span>
+        <h2>Unplaced Parts</h2>
+        <p>These parts could not fit on the available sheets.</p>
+      </div>
+
+    </div>
+
+    <div class="unplaced-list">
+
+      <div
+        class="unplaced-item"
+        *ngFor="let piece of data.optimizationResult.unplacedPieces">
+
+        <strong>Part {{ piece.id }}</strong>
+
+        <span>
+          {{ piece.length }} Ã— {{ piece.width }} {{ data.measurementUnit }}
+        </span>
+
+        <span>
+          Quantity: {{ piece.quantity }}
+        </span>
+
+      </div>
+
+    </div>
+
+  </section>
+
+
+</div>
+
+
+

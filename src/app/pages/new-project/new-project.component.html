@@ -1,0 +1,138 @@
+<div class="project-page">
+  <header class="project-heading">
+    <div class="heading-icon" aria-hidden="true">
+      <span class="material-symbols-rounded cutting-blade-mark" aria-hidden="true">carpenter</span>
+    </div>
+    <div class="heading-copy">
+      <h1>New Cutting Project</h1>
+      <p>Enter your project details and parts to get the optimized cutting plan.</p>
+    </div>
+    <button class="back-dashboard" type="button" (click)="navigateToDashboard()">
+      ← Back to Dashboard
+    </button>
+  </header>
+
+  <section class="board-information card">
+    <div class="board-information-heading">
+      <h2><span class="ui-icon material-symbols-rounded" aria-hidden="true">layers</span> Board Information</h2>
+      <button class="edit-board-button" type="button" (click)="toggleBoardEdit()">
+        <span class="ui-icon material-symbols-rounded" aria-hidden="true">edit</span> {{ editBoard ? 'Done Editing' : 'Edit Board' }}
+      </button>
+    </div>
+
+    <div class="board-summary" *ngIf="!editBoard">
+      <div class="board-detail material-detail"><span>Material</span><strong>{{ selectedBoardLabel }}</strong></div>
+      <div class="board-detail thickness-detail"><span>Thickness</span><strong>{{ boardThickness }} {{ measurementUnit }}</strong></div>
+      <div class="board-detail length-detail"><span>Sheet Length</span><strong>{{ boardLength }} {{ measurementUnit }}</strong></div>
+      <div class="board-detail width-detail"><span>Sheet Width</span><strong>{{ boardWidth }} {{ measurementUnit }}</strong></div>
+    </div>
+
+    <div class="board-edit-form" *ngIf="editBoard">
+      <label>Board from Inventory
+        <select [ngModel]="selectedBoardStockId" (ngModelChange)="selectInventoryBoard($event)" name="boardStockId">
+          <option [ngValue]="null" disabled>{{ boardStocks.length ? 'Select an inventory board' : 'No boards in inventory' }}</option>
+          <option *ngFor="let board of boardStocks" [ngValue]="board.id">{{ board.boardCode ? board.boardCode + ' - ' : '' }}{{ board.material }} - {{ board.thickness }} mm - {{ board.length }} x {{ board.width }} mm - {{ board.quantity }} in stock</option>
+        </select>
+      </label>
+      <label>Thickness ({{ measurementUnit }})<input type="number" [(ngModel)]="boardThickness" name="boardThickness" min="1"></label>
+      <label>Sheet Length ({{ measurementUnit }})<input type="number" [(ngModel)]="boardLength" name="boardLength" min="1"></label>
+      <label>Sheet Width ({{ measurementUnit }})<input type="number" [(ngModel)]="boardWidth" name="boardWidth" min="1"></label>
+    </div>
+    <p class="board-note" *ngIf="editBoard">{{ boardStocks.length ? 'Selecting a stock board fills its saved material and dimensions. Edits apply to this project only.' : 'No board entries are in inventory yet. Add boards in Board Inventory to select them here.' }}</p>
+  </section>
+
+  <section class="setup-grid">
+    <div class="project-information card">
+      <div class="section-heading">
+        <h2><span class="section-icon info-icon" aria-hidden="true"><span class="ui-icon material-symbols-rounded" aria-hidden="true">info</span></span> Project Information</h2>
+      </div>
+
+      <label class="field-label" for="projectName">Project Name <span>*</span></label>
+      <input class="project-name-input" id="projectName" type="text" [(ngModel)]="projectName" name="projectName" placeholder="e.g. Kitchen Cabinet">
+
+      <div class="settings-grid">
+        <label class="setting-label" for="cuttingMethod">Cutting Method <span class="help-mark" title="Guillotine uses successive straight cuts. Nesting explores more piece orders and rectangular offcuts for tighter layouts. Both respect the rotation setting."><span class="ui-icon material-symbols-rounded" aria-hidden="true">info</span></span>
+          <select id="cuttingMethod" [(ngModel)]="cuttingSettings.cuttingMethod" name="cuttingMethod">
+            <option value="guillotine">Guillotine</option>
+            <option value="nesting">Nesting</option>
+          </select>
+        </label>
+        <label class="rotation-setting" for="allowRotation">Allow Rotation
+          <span class="switch-control"><input id="allowRotation" type="checkbox" [(ngModel)]="cuttingSettings.allowRotation" (ngModelChange)="setGlobalRotation($event)" name="allowRotation" title="Enable or disable the per-part 90-degree rotation choices"><span class="switch-track"></span></span>
+          <span class="rotation-value">{{ cuttingSettings.allowRotation ? 'Yes' : 'No' }}</span>
+        </label>
+        <label class="setting-label" for="edgeAllowance">Edge Allowance ({{ measurementUnit }}) <span class="help-mark" title="Margin around the board that cannot be used for parts."><span class="ui-icon material-symbols-rounded" aria-hidden="true">info</span></span>
+          <input id="edgeAllowance" type="number" min="0" [(ngModel)]="edgeAllowance" name="edgeAllowance">
+        </label>
+        <label class="setting-label" for="kerf">Kerf (Blade Width) ({{ measurementUnit }}) <span class="help-mark" title="Material removed by each saw cut."><span class="ui-icon material-symbols-rounded" aria-hidden="true">info</span></span>
+          <input id="kerf" type="number" min="0" [(ngModel)]="cuttingSettings.kerf" name="kerf">
+        </label>
+      </div>
+
+      <div class="settings-tip"><span class="ui-icon tip-icon material-symbols-rounded" aria-hidden="true">lightbulb</span><span><strong>Tip:</strong> You can adjust these settings later in the settings panel.</span></div>
+    </div>
+
+    <div class="board-preview card">
+      <div class="preview-heading"><h2><span class="ui-icon material-symbols-rounded" aria-hidden="true">inventory_2</span> Board Preview</h2></div>
+      <div class="preview-body">
+        <div class="board-preview-diagram">
+          <div class="dimension dimension-length"><span></span><strong>{{ boardLength }} {{ measurementUnit }}</strong></div>
+          <div class="board-preview-content">
+            <div class="dimension dimension-width"><span></span><strong>{{ boardWidth }} {{ measurementUnit }}</strong></div>
+            <div class="board-surface" [style.aspect-ratio]="boardLength + ' / ' + boardWidth">
+              <div class="usable-area" [style.left.%]="edgePercent('left')" [style.right.%]="edgePercent('right')" [style.top.%]="edgePercent('top')" [style.bottom.%]="edgePercent('bottom')"></div>
+            </div>
+          </div>
+        </div>
+        <ul class="preview-legend">
+          <li><i class="legend-swatch usable-swatch"></i><span><strong>Usable Area</strong><small>({{ usableBoardLength }} × {{ usableBoardWidth }} {{ measurementUnit }})</small></span></li>
+          <li><i class="legend-swatch allowance-swatch"></i><span><strong>Edge Allowance</strong><small>({{ edgeAllowance }} {{ measurementUnit }})</small></span></li>
+          <li><i class="legend-swatch pieces-swatch"></i><span><strong>Cut Pieces</strong></span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="parts-workspace">
+    <div class="parts-card card">
+      <div class="parts-heading">
+        <div class="section-heading"><h2><span class="section-icon parts-icon" aria-hidden="true"><span class="ui-icon material-symbols-rounded" aria-hidden="true">grid_view</span></span> Project Parts</h2></div>
+        <button class="add-piece-button" type="button" (click)="addPiece()"><span class="ui-icon material-symbols-rounded" aria-hidden="true">add</span> Add Part</button>
+      </div>
+
+      <div class="piece-table">
+        <div class="piece-header"><span>#</span><span>Length ({{ measurementUnit }})</span><span></span><span>Width ({{ measurementUnit }})</span><span>Edge Band</span><span>Quantity</span><span title="Allow this part to rotate 90 degrees">Rotate</span><span>Action</span></div>
+        <ng-container *ngFor="let piece of pieces; let i = index">
+          <div class="piece-row">
+            <span class="piece-number">{{ i + 1 }}</span>
+            <input type="number" [(ngModel)]="piece.length" [name]="'length' + piece.id" min="1" placeholder="Length">
+            <span class="dimension-times" aria-label="times"><span class="ui-icon material-symbols-rounded" aria-hidden="true">close</span></span>
+            <input type="number" [(ngModel)]="piece.width" [name]="'width' + piece.id" min="1" placeholder="Width">
+            <div class="edge-band-options" [attr.aria-label]="'Edge band edges for part ' + (i + 1)">
+              <label class="edge-band-toggle" title="Band length edge 1"><input type="checkbox" [(ngModel)]="piece.bandL1" [name]="'bandL1' + piece.id"><span>L1</span></label>
+              <label class="edge-band-toggle" title="Band length edge 2"><input type="checkbox" [(ngModel)]="piece.bandL2" [name]="'bandL2' + piece.id"><span>L2</span></label>
+              <label class="edge-band-toggle" title="Band width edge 1"><input type="checkbox" [(ngModel)]="piece.bandW1" [name]="'bandW1' + piece.id"><span>W1</span></label>
+              <label class="edge-band-toggle" title="Band width edge 2"><input type="checkbox" [(ngModel)]="piece.bandW2" [name]="'bandW2' + piece.id"><span>W2</span></label>
+            </div>
+            <input type="number" [(ngModel)]="piece.quantity" [name]="'quantity' + piece.id" min="1" placeholder="Qty">
+            <label class="piece-rotation-toggle" [class.rotation-disabled]="!cuttingSettings.allowRotation" [title]="!cuttingSettings.allowRotation ? 'Enable project-wide rotation to use this control' : piece.allowRotation ? 'The optimizer may rotate this part 90 degrees when it improves the layout' : 'This part stays in its entered orientation'">
+              <input type="checkbox" [(ngModel)]="piece.allowRotation" [name]="'rotation' + piece.id" [disabled]="!cuttingSettings.allowRotation" [attr.aria-label]="'Allow the optimizer to rotate part ' + (i + 1) + ' by 90 degrees when useful'">
+              <span class="material-symbols-rounded rotation-mark" aria-hidden="true">rotate_90_degrees_cw</span>
+            </label>
+            <div class="row-actions">
+              <button class="delete-button" type="button" (click)="removePiece(piece.id)" [attr.aria-label]="'Delete part ' + (i + 1)" title="Delete part"><span class="ui-icon material-symbols-rounded" aria-hidden="true">delete</span></button>
+            </div>
+          </div>
+        </ng-container>
+      </div>
+      <p class="parts-count">{{ pieces.length }} part{{ pieces.length === 1 ? '' : 's' }} in this project</p>
+    </div>
+
+    <aside class="optimization-ready-panel">
+      <div class="ready-heading"><span class="ready-check" aria-hidden="true"><span class="ui-icon material-symbols-rounded" aria-hidden="true">check_circle</span></span><div><h2>Ready to Optimize!</h2><p>Your project is ready. Click calculate to get the best cutting plan.</p></div></div>
+      <button class="calculate-button" type="button" (click)="prepareProject()">ϟ Calculate Optimization</button>
+    </aside>
+  </section>
+
+  <div class="message" *ngIf="message" role="alert">{{ message }}</div>
+</div>

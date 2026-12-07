@@ -1,0 +1,12 @@
+:host { display: block; min-height: 100vh; }
+.access-page { min-height: 100vh; display: grid; place-items: center; padding: 24px; box-sizing: border-box; background: #f2f6fc; color: #152849; font-family: Arial, sans-serif; }
+.access-card { width: min(100%, 600px); padding: 34px; border: 1px solid #d9e3f0; border-radius: 18px; background: #fff; box-shadow: 0 16px 45px #102b4a14; }
+.access-logo { display:block; width:min(100%, 300px); height:auto; margin:0 auto 18px; object-fit:contain; border-radius:8px; background:#fff; }
+h1 { margin: 20px 0 8px; font-size: 25px; }
+p { line-height: 1.55; color: #52647d; }
+.uid-box { display: grid; grid-template-columns: 1fr auto; gap: 9px 14px; align-items: center; margin: 22px 0; padding: 14px; border: 1px solid #dce5f1; border-radius: 10px; background: #f7faff; }
+.uid-box span { grid-column: 1 / -1; font-size: 13px; font-weight: 700; }
+.uid-box code, .setup-note code { overflow-wrap: anywhere; color: #1b416d; }
+.uid-box button, .sign-out { border: 0; border-radius: 8px; padding: 10px 14px; color: #fff; background: #086ce5; font-size: 14px; font-weight: 700; cursor: pointer; }
+.setup-note { padding: 14px; border-radius: 9px; background: #fff6df; font-size: 14px; }
+.sign-out { margin-top: 10px; background: #e7edf5; color: #223956; }
